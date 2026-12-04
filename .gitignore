@@ -16,3 +16,5 @@ video-studio/node_modules/
 toutiao-writing/output/
 toutiao-writing/image-engine/out/
 xhs_output/drafts/
+.claude/
+.sisyphus/
