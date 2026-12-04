@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>再问一句</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --paper: #090909;
+      --panel: #111111;
+      --line: #30312f;
+      --ink: #e8e8e2;
+      --dim: #a4a8a1;
+      --accent: #c4b394;
+      --sans: "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif;
+      --mono: "JetBrains Mono", "SF Mono", Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100dvh; display: grid; place-content: center; background: #090a09; color: var(--ink); font-family: var(--sans); }
+    [hidden] { display: none !important; }
+    .player { width: min(100vw, 56.25dvh); }
+    body:not(.capture) .player { width: min(100vw, calc((100dvh - 56px) * .5625)); }
+    .stage {
+      position: relative;
+      aspect-ratio: 9 / 16;
+      overflow: hidden;
+      container-type: inline-size;
+      background: radial-gradient(ellipse at 23% 12%, #141514 0, var(--paper) 60%);
+      -webkit-font-smoothing: antialiased;
+    }
+    .session { position: absolute; inset: 9.25cqw 7cqw 24cqw; }
+    .mast {
+      margin-top: 7.5cqw;
+      display: grid;
+      gap: .9cqw;
+    }
+    .brand { display: flex; align-items: center; gap: 2.2cqw; margin: 0; font-size: 3.8cqw; font-weight: 650; }
+    .icon { color: var(--accent); font: 600 3.7cqw var(--mono); }
+    .model { padding-left: 8.4cqw; color: var(--dim); font: 2.5cqw var(--mono); }
+    .terminal {
+      position: absolute;
+      inset: 31cqw 7.9cqw auto 0;
+      min-height: 98cqw;
+      max-height: 100cqw;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: .3cqw;
+      overflow: hidden;
+    }
+    .tab {
+      display: flex;
+      align-items: center;
+      gap: 2.4cqw;
+      min-height: 9.5cqw;
+      padding: 1.8cqw 4.2cqw;
+      border-bottom: 1px solid var(--line);
+      background: #191a19;
+      color: #dce4dd;
+      font-size: 3.1cqw;
+    }
+    .dot { width: 1.2cqw; height: 1.2cqw; flex: 0 0 auto; border-radius: 50%; background: var(--accent); }
+    .frame {
+      padding: 5.4cqw 4.45cqw;
+      max-height: 90.5cqw;
+      line-height: 1.43;
+      overflow-wrap: anywhere;
+      overflow: auto;
+      overflow-anchor: none;
+      scrollbar-width: none;
+    }
+    .frame::-webkit-scrollbar { display: none; }
+    .hook { min-height: 83cqw; display: grid; align-content: center; gap: 3.2cqw; }
+    .hook p { margin: 0; font-size: 6.45cqw; font-weight: 700; letter-spacing: -.095cqw; }
+    .hook p + p { color: var(--accent); }
+    .hook .caret, .text .caret {
+      display: inline-block;
+      width: .58em;
+      height: .87em;
+      vertical-align: -.07em;
+      margin-left: .22em;
+      background: currentColor;
+      opacity: .85;
+    }
+    .turn { min-height: 83cqw; display: grid; align-content: start; gap: 5.9cqw; }
+    .tag { margin: 0 0 1.55cqw; color: var(--accent); font-size: 2.95cqw; font-weight: 600; }
+    .tag .icon { margin-right: 1.3cqw; font-size: 2.9cqw; }
+    .text { margin: 0; font-size: 5.74cqw; font-weight: 450; line-height: 1.55; white-space: pre-wrap; }
+    .reply { border-top: 1px solid var(--line); padding-top: 4.8cqw; }
+    .waiting { color: var(--dim); }
+    .emphasis { color: var(--accent); font-weight: 720; }
+    .controls { display: flex; align-items: center; gap: 8px; padding: 6px 8px 0; font-size: 12px; }
+    .controls button { color: inherit; background: #262d27; border: 1px solid #3d483f; border-radius: 4px; padding: 4px 8px; }
+    .controls input { min-width: 32px; width: 100%; accent-color: var(--accent); }
+    .controls output { min-width: 36px; text-align: right; font-variant-numeric: tabular-nums; }
+    .chat-composer { display: none; }
+
+    body[data-appearance="chat"] {
+      color-scheme: light;
+      --paper: #ffffff;
+      --ink: #263449;
+      --dim: #7c889b;
+      --accent: #3169d5;
+      background: #edf1f7;
+    }
+    body[data-appearance="chat"] .stage {
+      background: linear-gradient(180deg, #fbfcff 0, #fff 31%);
+    }
+    body[data-appearance="chat"] .session { inset: 15cqw 10cqw 26cqw 6.5cqw; }
+    body[data-appearance="chat"] .mast {
+      margin-top: 0;
+      padding-bottom: 4cqw;
+      gap: 1cqw;
+      border-bottom: 1px solid #eaf0f7;
+    }
+    body[data-appearance="chat"] .brand { gap: 2.2cqw; font-size: 4.3cqw; font-weight: 650; }
+    body[data-appearance="chat"] .brand > .icon {
+      position: relative;
+      width: 7.2cqw;
+      height: 7.2cqw;
+      border-radius: 2.5cqw 2.5cqw .9cqw 2.5cqw;
+      background: #e9f1ff;
+      font-size: 0;
+    }
+    body[data-appearance="chat"] .brand > .icon::before,
+    body[data-appearance="chat"] .brand > .icon::after {
+      content: "";
+      position: absolute;
+      left: 2cqw;
+      top: 2.3cqw;
+      width: 3.2cqw;
+      height: .65cqw;
+      border-radius: 1cqw;
+      background: var(--accent);
+    }
+    body[data-appearance="chat"] .brand > .icon::after { top: 4cqw; width: 2.1cqw; }
+    body[data-appearance="chat"] .model {
+      padding-left: 9.4cqw;
+      color: #7c889b;
+      font: 2.65cqw var(--sans);
+      letter-spacing: .035em;
+    }
+    body[data-appearance="chat"] .terminal {
+      inset: 23cqw 0 0;
+      min-height: 0;
+      max-height: none;
+      overflow: visible;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+    body[data-appearance="chat"] .tab {
+      min-height: 0;
+      margin-bottom: 7.5cqw;
+      padding: 0;
+      gap: 1.8cqw;
+      border: 0;
+      background: transparent;
+      color: #7c889b;
+      font-size: 3.2cqw;
+      line-height: 1.4;
+    }
+    body[data-appearance="chat"] .dot {
+      width: .75cqw;
+      height: 2.8cqw;
+      border-radius: 1cqw;
+      background: #b8cef6;
+    }
+    body[data-appearance="chat"] .frame { padding: 0; max-height: none; overflow: visible; }
+    body[data-appearance="chat"] .hook {
+      min-height: 0;
+      width: fit-content;
+      max-width: 75cqw;
+      margin-left: auto;
+      padding: 4.8cqw 5cqw;
+      gap: 2.5cqw;
+      border-radius: 5.5cqw 5.5cqw 1.5cqw 5.5cqw;
+      background: #eaf2ff;
+    }
+    body[data-appearance="chat"] .hook p {
+      font-size: 6cqw;
+      font-weight: 550;
+      line-height: 1.65;
+      letter-spacing: 0;
+    }
+    body[data-appearance="chat"] .hook p + p { color: #3164c3; font-weight: 650; }
+    body[data-appearance="chat"] .hook .caret { display: none; }
+    body[data-appearance="chat"] .turn { min-height: 0; gap: 9cqw; }
+    body[data-appearance="chat"] .question { display: grid; justify-items: end; }
+    body[data-appearance="chat"] .tag {
+      margin: 0 0 2.4cqw;
+      color: #536783;
+      font-size: 3.2cqw;
+      line-height: 1.2;
+      font-weight: 600;
+    }
+    body[data-appearance="chat"] .question > .tag {
+      margin: 0 1cqw 1.8cqw 0;
+      color: #7c889b;
+      font-size: 2.8cqw;
+      font-weight: 450;
+    }
+    body[data-appearance="chat"] .tag .icon { display: none; }
+    body[data-appearance="chat"] .text {
+      font-size: 5.45cqw;
+      font-weight: 500;
+      line-height: 1.75;
+    }
+    body[data-appearance="chat"] .question > .text {
+      width: fit-content;
+      min-width: 9cqw;
+      max-width: 75cqw;
+      padding: 4.1cqw 4.5cqw;
+      border-radius: 5cqw 5cqw 1.4cqw 5cqw;
+      background: #eaf2ff;
+      color: #263e62;
+      font-size: 5.25cqw;
+      line-height: 1.65;
+    }
+    body[data-appearance="chat"] .text .caret { width: .08em; height: 1em; color: #5381d8; }
+    body[data-appearance="chat"] .reply { border: 0; padding-top: 0; }
+    body[data-appearance="chat"] .reply > .tag { display: flex; align-items: center; gap: 1.8cqw; }
+    body[data-appearance="chat"] .reply > .tag::before {
+      content: "";
+      width: 3.1cqw;
+      height: 3.1cqw;
+      border: .55cqw solid #a7c1ef;
+      border-radius: 1.1cqw 1.1cqw .35cqw 1.1cqw;
+    }
+    body[data-appearance="chat"] .emphasis {
+      color: #2865d5;
+      font-size: 6.05cqw;
+      font-weight: 650;
+    }
+    body[data-appearance="chat"] .waiting { color: #7195cc; letter-spacing: .15em; }
+    body[data-appearance="chat"] .chat-composer {
+      position: absolute;
+      inset: auto 10cqw 22cqw 6.5cqw;
+      min-height: 11cqw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3cqw;
+      padding: 2.5cqw 4cqw;
+      border: 1px solid #e6ecf5;
+      border-radius: 4cqw;
+      background: #f7f9fc;
+      color: #8a97aa;
+      font-size: 3.4cqw;
+      pointer-events: none;
+    }
+    body[data-appearance="chat"] .composer-caption { color: #74849c; font-size: 2.6cqw; }
+    body[data-appearance="chat"] .controls button { background: #fff; border-color: #d7dfeb; }
+  </style>
+</head>
+<body>
+  <main class="player">
+    <div class="stage">
+      <div class="session">
+        <header class="mast">
+          <h1 class="brand"><span class="icon" aria-hidden="true">&gt;_</span><span id="series"></span></h1>
+          <div class="model" id="model"></div>
+        </header>
+        <section class="terminal" aria-label="对话回放">
+          <header class="tab"><span class="dot" aria-hidden="true"></span><span id="title"></span></header>
+          <div class="frame hook" id="hook">
+            <p id="hook-first"></p>
+            <p><span id="hook-second"></span><span class="caret" aria-hidden="true"></span></p>
+          </div>
+          <div class="frame turn" id="turn" hidden>
+            <div class="question">
+              <p class="tag"><span class="icon" aria-hidden="true">&gt;</span>我</p>
+              <p class="text"><span id="user-text"></span><span class="caret" id="caret" hidden aria-hidden="true"></span></p>
+            </div>
+            <div class="reply" id="reply" hidden>
+              <p class="tag" id="assistant"></p>
+              <p class="text"><span id="reply-text"></span><span class="emphasis" id="emphasis"></span><span class="waiting" id="waiting" hidden>···</span></p>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="chat-composer" aria-hidden="true"><span>再问一句…</span><span class="composer-caption">对话回放</span></div>
+    </div>
+    <div class="controls" id="controls" hidden>
+      <button id="play" type="button">播放</button>
+      <input id="seek" type="range" min="0" step="0.033333333" value="0" aria-label="播放进度">
+      <output id="time">0.0s</output>
+    </div>
+  </main>
+  <!-- EPISODE_DATA -->
+  <script>
+    window.__ready = false;
+    window.__bootError = null;
+    window.DURATION = 0;
+
+    try {
+      const byId = id => document.getElementById(id);
+      const payload = byId('episode-data');
+      if (!payload) throw new Error('Missing episode-data JSON; compile this template with an episode plan.');
+      const plan = JSON.parse(payload.textContent);
+      if (!Array.isArray(plan.hook) || plan.hook.length !== 2 || plan.hook.some(line => typeof line !== 'string' || !line.trim())) {
+        throw new Error('plan.hook requires exactly two non-empty strings.');
+      }
+      if (!Number.isFinite(plan.hookUntil) || plan.hookUntil < 0 || plan.hookUntil >= plan.duration) {
+        throw new Error('plan.hookUntil must be a time within plan.duration.');
+      }
+      document.body.dataset.appearance = plan.appearance === 'chat' ? 'chat' : 'terminal';
+      const capture = new URLSearchParams(location.search).get('seg') === '1';
+      document.body.classList.toggle('capture', capture);
+      document.title = `${plan.series} · ${plan.title}`;
+      window.DURATION = plan.duration;
+
+      byId('series').textContent = plan.series;
+      byId('title').textContent = plan.title;
+      byId('model').textContent = plan.model.label;
+      byId('assistant').textContent = plan.model.assistant;
+      byId('hook-first').textContent = plan.hook[0];
+      byId('hook-second').textContent = plan.hook[1];
+
+      const hook = byId('hook');
+      const turn = byId('turn');
+      const userText = byId('user-text');
+      const caret = byId('caret');
+      const reply = byId('reply');
+      const replyText = byId('reply-text');
+      const emphasisText = byId('emphasis');
+      const waiting = byId('waiting');
+      let lastKey = '';
+
+      function contentAt(chunks, time) {
+        let value = '';
+        for (const [at, next] of chunks) {
+          if (time < at) break;
+          value = next;
+        }
+        return value;
+      }
+
+      window.renderFrame = time => {
+        const t = Math.min(plan.duration, Math.max(0, Number(time) || 0));
+        if (t < plan.hookUntil) {
+          hook.hidden = false;
+          turn.hidden = true;
+          lastKey = 'hook';
+          return lastKey;
+        }
+
+        let activeIndex = 0;
+        for (let index = 2; index < plan.script.length; index += 2) {
+          if (plan.script[index].compose[0][0] <= t) activeIndex = index;
+        }
+        const user = plan.script[activeIndex];
+        const assistant = plan.script[activeIndex + 1];
+        const typed = contentAt(user.compose, t);
+        const answered = t >= user.at;
+        const response = contentAt(assistant.chunks, t);
+        const blink = !answered && Math.floor(t * 3) % 2 === 0;
+        const focus = activeIndex + 1 === plan.emphasis.index
+          && t >= plan.emphasis.at && plan.emphasis.offset > 0;
+        const plain = focus ? response.slice(0, plan.emphasis.offset) : response;
+        const highlight = focus ? response.slice(plan.emphasis.offset) : '';
+        const key = JSON.stringify([activeIndex, typed, answered, plain, highlight, blink]);
+        if (lastKey === key) return key;
+
+        hook.hidden = true;
+        turn.hidden = false;
+        userText.textContent = typed;
+        caret.hidden = !blink;
+        reply.hidden = !answered;
+        replyText.textContent = plain;
+        emphasisText.textContent = highlight ? `\n${highlight}` : '';
+        waiting.hidden = !answered || Boolean(response);
+        // Long turns stay inside the phone-safe frame; seeking never depends on prior scroll state.
+        turn.scrollTop = Math.max(0, turn.scrollHeight - turn.clientHeight);
+        lastKey = key;
+        return key;
+      };
+
+      window.renderFrame(0);
+      if (!capture) {
+        const play = byId('play');
+        const seek = byId('seek');
+        const timeLabel = byId('time');
+        byId('controls').hidden = false;
+        seek.max = plan.duration;
+        let current = 0;
+        let request = 0;
+
+        function show(t) {
+          current = t;
+          seek.value = t;
+          timeLabel.value = `${t.toFixed(1)}s`;
+          window.renderFrame(t);
+        }
+
+        function pause() {
+          cancelAnimationFrame(request);
+          request = 0;
+          play.textContent = current === plan.duration ? '重播' : '播放';
+        }
+
+        play.addEventListener('click', () => {
+          if (request) { pause(); return; }
+          if (current === plan.duration) show(0);
+          const started = performance.now() - current * 1000;
+          play.textContent = '暂停';
+          function tick(now) {
+            show(Math.min(plan.duration, (now - started) / 1000));
+            if (current === plan.duration) pause();
+            else request = requestAnimationFrame(tick);
+          }
+          request = requestAnimationFrame(tick);
+        });
+        seek.addEventListener('input', () => { pause(); show(Number(seek.value)); });
+      }
+
+      document.fonts.ready.then(() => { window.__ready = true; });
+    } catch (error) {
+      window.__bootError = String(error);
+    }
+  </script>
+</body>
+</html>

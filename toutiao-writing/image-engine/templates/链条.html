@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 1080px; height: 720px;
+    background: #14161c;
+    font-family: 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+    color: #e8e6e0;
+    display: flex; flex-direction: column;
+    padding: 48px 64px 40px;
+  }
+  .tag {
+    display: inline-block;
+    background: #d42b2b;
+    color: #fff;
+    font-size: 28px;
+    font-weight: 600;
+    padding: 6px 20px;
+    letter-spacing: 5px;
+    margin-bottom: 14px;
+    width: fit-content;
+  }
+  .title {
+    font-size: 44px;
+    font-weight: 700;
+    color: #f5f3ee;
+    margin-bottom: 30px;
+    letter-spacing: 2px;
+  }
+  .flow {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    justify-content: center;
+    gap: 0;
+  }
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .step .box {
+    flex: 1;
+    background: #1d2028;
+    border: 2px solid #3a3d46;
+    border-radius: 12px;
+    padding: 16px 30px;
+    font-size: 28px;
+    font-weight: 600;
+    color: #e8e6e0;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+  }
+  .step .box .idx {
+    color: #d42b2b;
+    font-size: 26px;
+    font-weight: 800;
+    flex: none;
+  }
+  .step .box .hl {
+    color: #e8b23a;
+    font-weight: 800;
+  }
+  .step.final .box {
+    background: #2a1215;
+    border-color: #d42b2b;
+  }
+  .conn {
+    height: 22px;
+    display: flex;
+    align-items: center;
+    padding-left: 46px;
+    color: #d42b2b;
+    font-size: 26px;
+    font-weight: 800;
+  }
+  .footer {
+    margin-top: 20px;
+    font-size: 24px;
+    color: #6d6b65;
+    letter-spacing: 2px;
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+  <div class="tag">套路链条</div>
+  <div class="title">{{TITLE}}</div>
+  <div class="flow">
+    <!--STEPS-->
+  </div>
+  <div class="footer">
+    <span>{{SOURCE}}</span>
+    <span>账号 · 套路拆解</span>
+  </div>
+</body>
+</html>

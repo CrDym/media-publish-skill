@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face {
+    font-family: 'Huiwen';
+    src: url('file:///Users/rockche/Library/Fonts/汇文明朝体.otf');
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 1080px; height: 720px;
+    background: #14161c;
+    font-family: 'Hiragino Sans GB', 'PingFang SC', sans-serif;
+    color: #e8e6e0;
+    display: flex; flex-direction: column;
+    padding: 48px 64px 40px;
+  }
+  .tag {
+    display: inline-block;
+    background: #d42b2b;
+    color: #fff;
+    font-size: 28px;
+    font-weight: 600;
+    padding: 6px 20px;
+    letter-spacing: 5px;
+    margin-bottom: 14px;
+    width: fit-content;
+  }
+  .title {
+    font-size: 44px;
+    font-weight: 700;
+    color: #f5f3ee;
+    margin-bottom: 30px;
+    letter-spacing: 2px;
+  }
+  .chain {
+    display: flex;
+    align-items: center;
+    flex: 1;
+  }
+  .node {
+    flex: 1;
+    display: flex; flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px 6px;
+  }
+  .node .label {
+    font-size: 27px;
+    color: #9a978f;
+    margin-bottom: 14px;
+    letter-spacing: 2px;
+    font-weight: 500;
+  }
+  .node .num {
+    font-size: 118px;
+    line-height: 1;
+    color: #f5f3ee;
+    font-weight: 800;
+    font-family: 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+  }
+  .node.profit {
+    background: #241a0c;
+    border: 3px solid #e8b23a;
+    border-radius: 14px;
+    flex: 1.15;
+    padding: 34px 6px;
+  }
+  .node.profit .num { color: #e8b23a; font-size: 128px; }
+  .node.profit .label { color: #e8b23a; }
+  .arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 72px;
+    font-weight: 800;
+    color: #d42b2b;
+    width: 74px;
+    flex: none;
+    margin-top: 30px;
+  }
+  .footer {
+    margin-top: 34px;
+    font-size: 24px;
+    color: #6d6b65;
+    letter-spacing: 2px;
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+  <div class="tag">钱链解剖</div>
+  <div class="title">{{TITLE}}</div>
+  <div class="chain">
+    <div class="node">
+      <div class="label">{{L1}}（元）</div>
+      <div class="num">{{N1}}</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="node">
+      <div class="label">{{L2}}（元）</div>
+      <div class="num">{{N2}}</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="node profit">
+      <div class="label">{{L3}}（元）</div>
+      <div class="num">{{N3}}</div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>{{SOURCE}}</span>
+    <span>账号 · 套路拆解</span>
+  </div>
+</body>
+</html>

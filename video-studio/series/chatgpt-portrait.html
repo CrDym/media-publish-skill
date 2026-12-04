@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GPT 6.2</title>
+  <style>
+    :root { color-scheme: light; --paper: #fafcfb; --ink: #101110; --muted: #676b69; --blue: #4263ed; --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-height: 100dvh; display: grid; place-content: center; background: #e9ecea; color: var(--ink); font-family: var(--sans); }
+    button, input { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+    .player { width: min(100vw, calc((100dvh - 56px) * 1206 / 2622)); }
+    .stage { position: relative; aspect-ratio: 1206 / 2622; overflow: hidden; container-type: inline-size; background: var(--paper); -webkit-font-smoothing: antialiased; }
+    body.capture { display: block; overflow: hidden; }
+    body.capture .player { width: 100vw; }
+    body.capture .stage { width: 100vw; height: 100dvh; aspect-ratio: auto; }
+    .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .symbol { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .status { position: absolute; z-index: 4; inset: 5.6cqw 9cqw auto 10.4cqw; display: flex; align-items: center; justify-content: space-between; height: 4.4cqw; font-size: 4.2cqw; font-weight: 650; line-height: 1; letter-spacing: -.12cqw; }
+    .clock, .connectivity { display: flex; align-items: center; }
+    .clock { gap: 1.1cqw; }
+    .silent { width: 3.4cqw; height: 3.4cqw; }
+    .connectivity { gap: 1.5cqw; }
+    .signal { width: 5cqw; height: 3.8cqw; display: flex; align-items: flex-end; gap: .5cqw; }
+    .signal i { display: block; width: .85cqw; border-radius: .7cqw; background: #080908; }
+    .signal i:nth-child(1) { height: 1.5cqw; }
+    .signal i:nth-child(2) { height: 2.3cqw; }
+    .signal i:nth-child(3) { height: 3.1cqw; }
+    .signal i:nth-child(4) { height: 3.8cqw; background: #c1c4c2; }
+    .wifi { width: 4.9cqw; height: 4cqw; }
+    .battery { position: relative; width: 6.1cqw; height: 3.5cqw; border-radius: 1.2cqw; background: linear-gradient(90deg, #090a09 77%, #c7cac8 77%); color: #fff; display: grid; place-items: center; font-size: 2.8cqw; font-weight: 600; letter-spacing: -.1cqw; }
+    .battery::after { content: ""; position: absolute; right: -.65cqw; width: .4cqw; height: 1.5cqw; border-radius: 0 .5cqw .5cqw 0; background: #c7cac8; }
+    .top-fade { position: absolute; z-index: 2; inset: 0 0 auto; height: 27cqw; pointer-events: none; background: linear-gradient(var(--paper) 0%, rgba(250,252,251,.96) 48%, rgba(250,252,251,0)); }
+    .toolbar { position: absolute; z-index: 5; top: 15.35cqw; left: 4cqw; right: 4cqw; height: 11.3cqw; display: flex; align-items: center; justify-content: space-between; }
+    .glass { border: 1px solid #d7dad8; background: rgba(250,251,250,.78); box-shadow: inset 0 0 0 .45cqw rgba(255,255,255,.8), 0 .25cqw 1cqw rgba(0,0,0,.025); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+    .menu { width: 11.3cqw; height: 11.3cqw; border-radius: 50%; display: grid; align-content: center; justify-content: center; gap: 1.4cqw; }
+    .menu i { display: block; height: .5cqw; border-radius: 1cqw; background: #111; width: 4.6cqw; }
+    .menu i + i { width: 3.1cqw; }
+    .toolbar-actions { display: flex; align-items: center; justify-content: space-evenly; width: 26.3cqw; height: 11.3cqw; border-radius: 8cqw; }
+    .compose-icon { width: 6.1cqw; height: 6.1cqw; }
+    .more-icon { width: 5.8cqw; height: 5.8cqw; }
+    .transcript { position: absolute; inset: 33cqw 0 28cqw; overflow: auto; scrollbar-width: none; overscroll-behavior: contain; }
+    .transcript::-webkit-scrollbar { display: none; }
+    .messages { display: flex; flex-direction: column; align-items: stretch; gap: 8.7cqw; padding: 0 4cqw 3cqw; }
+    .message { flex: none; min-width: 0; }
+    .message.user { align-self: flex-end; max-width: 86cqw; }
+    .message.user .text { padding: 3cqw 4.1cqw; border-radius: 5.7cqw; background: #edf1fb; color: #3655bf; }
+    .message.assistant { align-self: stretch; }
+    .text { margin: 0; font-size: 4.1cqw; font-weight: 400; line-height: 1.47; letter-spacing: -.025cqw; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .emphasis { font-weight: 600; }
+    .caret { display: inline-block; width: .09em; height: 1.1em; margin-left: .13em; vertical-align: -.16em; background: currentColor; }
+    .waiting { display: flex; align-items: center; justify-content: center; width: 4.1cqw; height: 6cqw; }
+    .waiting i { width: 3.25cqw; height: 3.25cqw; border-radius: 50%; background: #5677e7; }
+    .message-actions { display: flex; align-items: center; gap: 3.1cqw; height: 4.7cqw; margin-top: 4.3cqw; color: #676b69; }
+    .message-actions svg { width: 4.35cqw; height: 4.35cqw; stroke-width: 1.7; }
+    .message-actions .feedback { width: 4.5cqw; }
+    .message-actions .audio { width: 4.5cqw; }
+    .message-actions .dots { width: 4.4cqw; }
+    .bottom-fade { position: absolute; z-index: 3; inset: auto 0 var(--keyboard-lift, 0px); height: 34cqw; pointer-events: none; background: linear-gradient(rgba(247,249,248,0), rgba(245,247,246,.94) 42%, #f3f5f4 100%); }
+    .composer { position: absolute; z-index: 6; left: 9.3cqw; right: 9.3cqw; bottom: calc(9.3cqw + var(--composer-lift, 0px)); min-height: 12.2cqw; padding: 1.7cqw 2.1cqw 1.7cqw 3.5cqw; display: flex; align-items: center; gap: 3.6cqw; border-radius: 8cqw; background: rgba(252,253,252,.74); }
+    .composer.has-draft { align-items: flex-end; border-radius: 5.7cqw; }
+    .composer-content { flex: 1; min-width: 0; align-self: center; }
+    .keyboard-open .composer-content { max-height: 34cqw; overflow-y: auto; scrollbar-width: none; }
+    .composer-content::-webkit-scrollbar { display: none; }
+    .plus { width: 5.2cqw; height: 5.2cqw; flex: none; }
+    .placeholder { min-width: 0; flex: 1; color: #929592; font-size: 4.1cqw; white-space: nowrap; letter-spacing: -.1cqw; }
+    .draft { color: var(--ink); font-size: 4.1cqw; line-height: 1.47; letter-spacing: -.025cqw; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .draft .caret { color: var(--blue); }
+    .composer.has-draft .plus { margin-bottom: 1.5cqw; }
+    .composer.has-draft .mic { display: none; }
+    .mic { width: 5.1cqw; height: 5.5cqw; flex: none; }
+    .voice { position: relative; width: 8.2cqw; height: 8.2cqw; flex: none; border-radius: 50%; background: #4562ee; padding: 1.9cqw; color: #fff; }
+    .voice .symbol { stroke-width: 2.5; }
+    .composer.has-draft .voice .symbol { display: none; }
+    .composer.has-draft .voice::before { content: ""; position: absolute; top: 2.1cqw; left: calc(50% - .225cqw); width: .45cqw; height: 4cqw; border-radius: 1cqw; background: #fff; }
+    .composer.has-draft .voice::after { content: ""; position: absolute; top: 2.2cqw; left: 50%; width: 2.3cqw; height: 2.3cqw; border-top: .45cqw solid #fff; border-left: .45cqw solid #fff; transform: translateX(-50%) rotate(45deg); }
+    .keyboard { position: absolute; z-index: 7; inset: auto 0 0; height: 65cqw; padding: 0 1.1cqw; background: #d7d9df; border-top: 1px solid #cbd0d4; transform: translateY(100%); pointer-events: none; user-select: none; }
+    .pinyin-strip { display: flex; align-items: center; gap: 3cqw; height: 8.2cqw; padding: 0 3cqw; color: #333943; }
+    .keyboard-label { flex: 1; color: #696f79; font-size: 3.1cqw; }
+    .pinyin { font-size: 3.8cqw; font-weight: 500; letter-spacing: .12cqw; }
+    .pinyin-candidate { padding-left: 3cqw; border-left: 1px solid #b9bec7; font-size: 4.5cqw; }
+    .keyboard-chevron { width: 1.5cqw; height: 1.5cqw; margin-left: auto; border-right: .3cqw solid #727780; border-bottom: .3cqw solid #727780; transform: rotate(45deg); }
+    .keyboard-rows { display: flex; flex-direction: column; gap: 1.4cqw; }
+    .keyboard-row { display: flex; gap: 1.25cqw; height: 11cqw; }
+    .keyboard-row.middle { padding: 0 4.7cqw; }
+    .key { display: grid; place-items: center; flex: 1; min-width: 0; border-radius: 1.3cqw; background: #fff; box-shadow: 0 .3cqw .08cqw #a5a9b1; color: #171b21; font-size: 5.6cqw; line-height: 1; }
+    .key.utility { flex: 1.35; background: #b7bdc8; font-size: 5cqw; }
+    .key.is-pressed { background: #aebce9; color: #162e77; box-shadow: inset 0 .2cqw .25cqw #96a7d7, 0 .1cqw #939cba; transform: translateY(.2cqw); }
+    .keyboard-row.bottom .key { font-size: 3.5cqw; }
+    .keyboard-row.bottom .space { flex: 4.4; }
+    .keyboard-row.bottom .return { flex: 1.7; background: #b7bdc8; }
+    .keyboard-safe { position: relative; height: 8.6cqw; }
+    .keyboard-safe::after { content: ""; position: absolute; bottom: 1.3cqw; left: 33%; right: 33%; height: 1.2cqw; border-radius: 2cqw; background: #17191c; }
+    .controls { display: flex; align-items: center; gap: 10px; padding: 9px 5px 0; color: #343a37; font-size: 12px; }
+    .controls button { min-width: 48px; padding: 5px 10px; border: 1px solid #cbd2ce; border-radius: 8px; background: #fff; color: inherit; cursor: pointer; }
+    .controls input { flex: 1; min-width: 0; accent-color: #4562ee; cursor: pointer; }
+    .controls output { width: 40px; text-align: right; font-variant-numeric: tabular-nums; }
+    .controls button:focus-visible, .controls input:focus-visible { outline: 2px solid #4562ee; outline-offset: 3px; }
+    .app-safe-area .player { width: min(100vw, calc((100dvh - 56px) * 9 / 16)); }
+    .app-safe-area .video-canvas { position: relative; width: 100%; aspect-ratio: 9 / 16; overflow: hidden; background: var(--paper); }
+    .app-safe-area .video-canvas > .stage { position: absolute; inset: 9.5% 5% 9%; width: auto; height: auto; aspect-ratio: auto; }
+    .app-safe-area .status, .app-safe-area .keyboard-safe::after { display: none; }
+    .app-safe-area .toolbar { top: 1cqw; }
+    .app-safe-area .top-fade { height: 18cqw; }
+    .app-safe-area .transcript { top: 19cqw; }
+    .app-safe-area .text, .app-safe-area .draft, .app-safe-area .placeholder { font-size: 4.6cqw; }
+    .app-safe-area .keyboard { height: 60cqw; }
+    .app-safe-area .keyboard-safe { height: 3.6cqw; }
+  </style>
+</head>
+<body>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="i-silent" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2a2 2 0 0 1 2 2v.3c3.1.9 4.5 3.4 4.5 7.2v3l2 3H6.8L3 3.8 4.3 2.5 22 20.2l-1.3 1.3L2 2.8 3.3 1.5 6 4.2A8 8 0 0 1 10 4a2 2 0 0 1 2-2ZM9 20h6a3 3 0 0 1-6 0Z"/></symbol>
+      <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 8a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0" stroke-width="2.8"/><circle cx="12" cy="20" r="1.3" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M9 3H6a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3v-4M11 15l-1 4 4-1L21 7a2.8 2.8 0 0 0-4-4Z" stroke-width="2"/></symbol>
+      <symbol id="i-more" viewBox="0 0 24 24"><circle cx="4" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="20" cy="12" r="1.7" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="3" y="8" width="13" height="14" rx="3"/><path d="M8 8V5a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-3"/></symbol>
+      <symbol id="i-feedback" viewBox="0 0 24 24"><path d="M3 12V6h3l3-5c1 0 2 1 1 4h3l-1 7H6ZM3 7H1v6h3M16 12h5l-1 7h-3l-2 4c-1 0-2-1-1-4h-3l1-4M23 12v7h-2"/></symbol>
+      <symbol id="i-audio" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3ZM16 8a7 7 0 0 1 0 8M20 5a11 11 0 0 1 0 14"/></symbol>
+      <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 16V2M7 7l5-5 5 5M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20" stroke-width="2.3"/></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4" stroke-width="2.1"/><path d="M4 11v1a8 8 0 0 0 16 0v-1M12 20v3" stroke-width="2.1"/></symbol>
+      <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 10v4M8 5v14M13 2v20M18 7v10M23 10v4"/></symbol>
+    </defs>
+  </svg>
+  <main class="player">
+    <div class="video-canvas">
+    <div class="stage">
+      <div class="top-fade"></div>
+      <div class="status" aria-hidden="true">
+        <span class="clock">14:59<svg class="symbol silent"><use href="#i-silent"/></svg></span>
+        <span class="connectivity"><span class="signal"><i></i><i></i><i></i><i></i></span><svg class="symbol wifi"><use href="#i-wifi"/></svg><span class="battery">65</span></span>
+      </div>
+      <header class="toolbar" aria-label="对话工具栏">
+        <span class="menu glass" aria-hidden="true"><i></i><i></i></span>
+        <span class="toolbar-actions glass" aria-hidden="true"><svg class="symbol compose-icon"><use href="#i-edit"/></svg><svg class="symbol more-icon"><use href="#i-more"/></svg></span>
+      </header>
+      <section class="transcript" id="transcript" aria-label="聊天记录">
+        <div class="messages" id="messages">
+          <article class="message user" id="hook-message" hidden><p class="text" id="hook"></p></article>
+        </div>
+      </section>
+      <div class="bottom-fade"></div>
+      <div class="composer glass" id="composer" aria-hidden="true">
+        <svg class="symbol plus"><use href="#i-plus"/></svg>
+        <span class="composer-content"><span class="placeholder" id="placeholder">询问 ChatGPT</span><span class="draft" id="draft" hidden><span id="draft-text"></span><span class="caret" id="draft-caret" hidden></span></span></span>
+        <svg class="symbol mic"><use href="#i-mic"/></svg>
+        <span class="voice"><svg class="symbol"><use href="#i-wave"/></svg></span>
+      </div>
+      <div class="keyboard" id="keyboard" aria-hidden="true">
+        <div class="pinyin-strip"><span class="keyboard-label" id="keyboard-label">简体拼音</span><span class="pinyin" id="pinyin" hidden></span><span class="pinyin-candidate" id="pinyin-candidate" hidden></span><span class="keyboard-chevron"></span></div>
+        <div class="keyboard-rows" id="keyboard-rows"></div>
+        <div class="keyboard-safe"></div>
+      </div>
+    </div>
+    </div>
+    <div class="controls" id="controls" hidden>
+      <button id="play" type="button">播放</button>
+      <input id="seek" type="range" min="0" step="0.033333333" value="0" aria-label="播放进度">
+      <output id="time">0.0s</output>
+    </div>
+  </main>
+  <!-- EPISODE_DATA -->
+  <script>
+    window.__ready = false;
+    window.__bootError = null;
+    try {
+      const byId = id => document.getElementById(id);
+      const plan = JSON.parse(byId('episode-data').textContent);
+      const appSafeArea = plan.appSafeArea === true;
+      const hookAlreadySent = plan.hookAlreadySent === true;
+      const capture = new URLSearchParams(location.search).get('seg') === '1';
+      document.body.classList.toggle('capture', capture);
+      document.body.classList.toggle('app-safe-area', appSafeArea);
+      document.title = `${plan.model.label} · ${plan.title}`;
+      byId('hook').textContent = plan.hook.join('\n');
+      window.DURATION = plan.duration;
+      const transcript = byId('transcript');
+      const messages = byId('messages');
+      const hookMessage = byId('hook-message');
+      const composer = byId('composer');
+      const stage = composer.parentElement;
+      const composerContent = composer.querySelector('.composer-content');
+      const draft = byId('draft');
+      const draftText = byId('draft-text');
+      const draftCaret = byId('draft-caret');
+      const placeholder = byId('placeholder');
+      const keyboard = byId('keyboard');
+      const keyboardLabel = byId('keyboard-label');
+      const pinyin = byId('pinyin');
+      const pinyinCandidate = byId('pinyin-candidate');
+      const keyNodes = new Map();
+      for (const [rowIndex, labels] of [
+        ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
+        ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'],
+        ['⇧', 'z', 'x', 'c', 'v', 'b', 'n', 'm', '⌫'],
+        ['123', '中/英', '空格', '换行'],
+      ].entries()) {
+        const row = document.createElement('div');
+        row.className = `keyboard-row${rowIndex === 1 ? ' middle' : rowIndex === 3 ? ' bottom' : ''}`;
+        for (const label of labels) {
+          const key = document.createElement('span');
+          key.className = `key${/^[a-z]$/.test(label) ? '' : ' utility'}${label === '空格' ? ' space' : label === '换行' ? ' return' : ''}`;
+          key.textContent = label.toUpperCase();
+          if (/^[a-z]$/.test(label)) keyNodes.set(label, key);
+          row.append(key);
+        }
+        byId('keyboard-rows').append(row);
+      }
+      const keyboardWindows = hookAlreadySent ? [] : [{ start: 0, end: plan.hookUntil }];
+      const typingEvents = plan.keyEvents ?? [];
+      for (let index = 0; index < plan.script.length; index += 2) {
+        const message = plan.script[index];
+         const previousReplyEnd = index ? plan.script[index - 1].ends : (plan.openingReply?.ends ?? plan.hookUntil);
+        const start = Math.max(plan.hookUntil, previousReplyEnd, message.compose[0][0] - 1.5);
+        const lastWindow = keyboardWindows[keyboardWindows.length - 1];
+        if (lastWindow && start <= lastWindow.end) lastWindow.end = Math.max(lastWindow.end, message.at);
+        else keyboardWindows.push({ start, end: message.at });
+        if (plan.keyEvents || !plan.typingKeys || typeof plan.typingKeys !== 'object') continue;
+        let previous = '';
+        let previousAt = start;
+        for (const [at, next] of message.compose) {
+          const added = next.slice(previous.length);
+          const syllables = [];
+          for (const character of added) {
+            const mapped = plan.typingKeys[character];
+            const syllable = typeof mapped === 'string' ? mapped.toLowerCase() : /^[a-z]$/i.test(character) ? character.toLowerCase() : '';
+            if (/^[a-z]+$/.test(syllable)) syllables.push({ syllable, character });
+          }
+          const letters = syllables.flatMap(({ syllable, character }) => Array.from(syllable, (letter, letterIndex) => ({ letter, pinyin: syllable.slice(0, letterIndex + 1), character })));
+          const begins = Math.max(start, previousAt + .035, at - 1.5);
+          const step = letters.length ? (at - begins) / letters.length : 0;
+          if (step > 0) letters.forEach((letter, letterIndex) => typingEvents.push({ ...letter, from: begins + letterIndex * step, until: begins + (letterIndex + 1) * step, pressUntil: begins + (letterIndex + .72) * step }));
+          previous = next;
+          previousAt = at;
+        }
+      }
+      const ease = value => { const unit = Math.max(0, Math.min(1, value)); return unit * unit * (3 - 2 * unit); };
+       const entries = plan.script.map((message, index) => ({
+         message, index, showAt: message.role === 'user' ? message.at : plan.script[index - 1].at,
+       }));
+       if (plan.openingReply) entries.unshift({message: plan.openingReply, index: -1, showAt: plan.hookUntil});
+       const nodes = entries.map(({message, index, showAt}) => {
+        const element = document.createElement('article');
+        element.className = `message ${message.role}`;
+        element.hidden = true;
+        const text = document.createElement('p');
+        text.className = 'text';
+        const plain = document.createElement('span');
+        const emphasis = document.createElement('span');
+        emphasis.className = 'emphasis';
+        text.append(plain, emphasis);
+        element.append(text);
+        let waiting = null;
+        let actions = null;
+        if (message.role === 'assistant') {
+          element.setAttribute('aria-label', plan.model.assistant);
+          waiting = document.createElement('span');
+          waiting.className = 'waiting';
+          waiting.setAttribute('role', 'status');
+          waiting.setAttribute('aria-label', '正在思考');
+          waiting.append(document.createElement('i'));
+          element.append(waiting);
+          actions = document.createElement('div');
+          actions.className = 'message-actions';
+          actions.setAttribute('aria-hidden', 'true');
+          actions.innerHTML = ['copy', 'feedback', 'audio', 'share', 'more'].map(icon => `<svg class="symbol ${icon === 'more' ? 'dots' : icon}"><use href="#i-${icon}"/></svg>`).join('');
+          element.append(actions);
+        }
+        messages.append(element);
+         return { element, text, plain, emphasis, waiting, actions, index, message, showAt };
+      });
+      function contentAt(chunks, time) {
+        let value = '';
+        for (const [at, next] of chunks) {
+          if (time < at) break;
+          value = next;
+        }
+        return value;
+      }
+      window.renderFrame = time => {
+        const t = Math.min(plan.duration, Math.max(0, time));
+        const state = [];
+        let keyboardProgress = 0;
+        for (const interval of keyboardWindows) {
+          if (t < interval.start) continue;
+          const opening = interval.start === 0 ? 1 : ease((t - interval.start) / .24);
+          const closing = t < interval.end ? 1 : 1 - ease((t - interval.end) / .22);
+          keyboardProgress = Math.max(keyboardProgress, Math.min(opening, closing));
+        }
+        const typingEvent = t >= plan.hookUntil ? typingEvents.find(event => t >= event.from && t < event.until) : null;
+        const pressedKey = typingEvent && t < typingEvent.pressUntil ? typingEvent.letter : '';
+        for (const [letter, key] of keyNodes) key.classList.toggle('is-pressed', letter === pressedKey);
+        keyboardLabel.hidden = Boolean(typingEvent);
+        pinyin.hidden = !typingEvent;
+        pinyinCandidate.hidden = !typingEvent;
+        pinyin.textContent = typingEvent ? typingEvent.pinyin : '';
+        pinyinCandidate.textContent = typingEvent ? typingEvent.character : '';
+        const stageWidth = stage.clientWidth;
+        const composerLift = stageWidth * (appSafeArea ? .531 : .581) * keyboardProgress;
+        stage.style.setProperty('--keyboard-lift', `${stageWidth * (appSafeArea ? .60 : .65) * keyboardProgress}px`);
+        stage.style.setProperty('--composer-lift', `${composerLift}px`);
+        stage.classList.toggle('keyboard-open', keyboardProgress > 0);
+        keyboard.style.transform = `translateY(${(1 - keyboardProgress) * 100}%)`;
+        hookMessage.hidden = !hookAlreadySent && t < plan.hookUntil;
+        let composed = !hookAlreadySent && t < plan.hookUntil ? plan.hook.join('\n') : '';
+        for (const node of nodes) {
+           const {message, showAt} = node;
+          const isUser = message.role === 'user';
+          const value = isUser ? message.text : contentAt(message.chunks, t);
+           const show = t >= plan.hookUntil && t >= showAt;
+          if (isUser && t >= plan.hookUntil && t >= message.compose[0][0] && t < message.at) composed = contentAt(message.compose, t);
+          node.element.hidden = !show;
+          const focus = !isUser && node.index === plan.emphasis.index && t >= plan.emphasis.at && plan.emphasis.offset > 0;
+          node.plain.textContent = focus ? value.slice(0, plan.emphasis.offset) : value;
+          node.emphasis.textContent = focus ? value.slice(plan.emphasis.offset) : '';
+          let pulse = '';
+          if (!isUser) {
+            node.text.hidden = !value;
+            node.waiting.hidden = !show || Boolean(value);
+            if (!node.waiting.hidden) {
+               const elapsed = t - showAt;
+              const wave = (1 - Math.cos(2 * Math.PI * elapsed / .56)) / 2;
+              pulse = (.74 + .44 * wave).toFixed(3);
+              node.waiting.firstElementChild.style.transform = `scale(${pulse})`;
+            }
+            node.actions.hidden = t < message.ends;
+          }
+          state.push([show, value, focus, node.actions ? !node.actions.hidden : false, pulse]);
+        }
+        const hasDraft = Boolean(composed);
+        composer.classList.toggle('has-draft', hasDraft);
+        placeholder.hidden = hasDraft;
+        draft.hidden = !hasDraft;
+        draftText.textContent = composed;
+        draftCaret.hidden = !hasDraft || Math.floor(t * 3) % 2 !== 0;
+        const composerGrowth = Math.max(0, composer.getBoundingClientRect().height - stageWidth * .122);
+        composerContent.scrollTop = Math.max(0, composerContent.scrollHeight - composerContent.clientHeight);
+        transcript.style.bottom = `${stageWidth * .28 + composerGrowth + composerLift}px`;
+        transcript.scrollTop = Math.max(0, transcript.scrollHeight - transcript.clientHeight);
+        return JSON.stringify([state, composed, draftCaret.hidden, hookMessage.hidden, keyboardProgress.toFixed(6), pressedKey, pinyin.textContent, pinyinCandidate.textContent]);
+      };
+      window.renderFrame(0);
+      if (!capture) {
+        const play = byId('play');
+        const seek = byId('seek');
+        const timeLabel = byId('time');
+        byId('controls').hidden = false;
+        seek.max = plan.duration;
+        let current = 0;
+        let request = 0;
+        function show(t) {
+          current = t;
+          seek.value = t;
+          timeLabel.value = `${t.toFixed(1)}s`;
+          window.renderFrame(t);
+        }
+        function pause() {
+          cancelAnimationFrame(request);
+          request = 0;
+          play.textContent = current === plan.duration ? '重播' : '播放';
+        }
+        play.addEventListener('click', () => {
+          if (request) { pause(); return; }
+          if (current === plan.duration) show(0);
+          const started = performance.now() - current * 1000;
+          play.textContent = '暂停';
+          function tick(now) {
+            show(Math.min(plan.duration, (now - started) / 1000));
+            if (current === plan.duration) pause();
+            else request = requestAnimationFrame(tick);
+          }
+          request = requestAnimationFrame(tick);
+        });
+        seek.addEventListener('input', () => { pause(); show(Number(seek.value)); });
+        window.addEventListener('resize', () => window.renderFrame(current));
+      }
+      document.fonts.ready.then(() => {
+        window.renderFrame(0);
+        window.__ready = true;
+      });
+    } catch (error) {
+      window.__bootError = String(error);
+    }
+  </script>
+</body>
+</html>

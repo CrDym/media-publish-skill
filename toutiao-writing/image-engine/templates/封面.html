@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 1080px; height: 720px;
+    background: #14161c;
+    font-family: 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+    color: #e8e6e0;
+    display: flex; flex-direction: column;
+    justify-content: center;
+    padding: 56px 64px;
+    position: relative;
+  }
+  .series {
+    position: absolute;
+    top: 48px; left: 64px;
+    font-size: 24px;
+    color: #6d6b65;
+    letter-spacing: 3px;
+  }
+  .hook {
+    display: inline-block;
+    background: #d42b2b;
+    color: #fff;
+    font-size: 30px;
+    font-weight: 600;
+    padding: 8px 22px;
+    letter-spacing: 4px;
+    width: fit-content;
+    margin-bottom: 30px;
+  }
+  .title {
+    font-size: 76px;
+    font-weight: 800;
+    color: #f5f3ee;
+    line-height: 1.3;
+    letter-spacing: 2px;
+    margin-bottom: 26px;
+  }
+  .subtitle {
+    font-size: 34px;
+    color: #9a978f;
+    letter-spacing: 2px;
+    font-weight: 500;
+  }
+  .footer {
+    position: absolute;
+    bottom: 44px; left: 64px; right: 64px;
+    display: flex;
+    justify-content: flex-end;
+    font-size: 24px;
+    color: #6d6b65;
+    letter-spacing: 2px;
+  }
+</style>
+</head>
+<body>
+  <div class="series">账号 · 套路拆解</div>
+  <div class="hook">{{HOOK}}</div>
+  <div class="title">{{TITLE}}</div>
+  <div class="subtitle">{{SUBTITLE}}</div>
+  <div class="footer">{{DATE}}</div>
+</body>
+</html>

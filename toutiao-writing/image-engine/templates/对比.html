@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 1080px; height: 720px;
+    background: #14161c;
+    font-family: 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+    color: #e8e6e0;
+    display: flex; flex-direction: column;
+    padding: 48px 64px 40px;
+  }
+  .tag {
+    display: inline-block;
+    background: #d42b2b;
+    color: #fff;
+    font-size: 28px;
+    font-weight: 600;
+    padding: 6px 20px;
+    letter-spacing: 5px;
+    margin-bottom: 14px;
+    width: fit-content;
+  }
+  .title {
+    font-size: 44px;
+    font-weight: 700;
+    color: #f5f3ee;
+    margin-bottom: 30px;
+    letter-spacing: 2px;
+  }
+  .versus {
+    display: flex;
+    align-items: stretch;
+    flex: 1;
+    gap: 40px;
+  }
+  .side {
+    flex: 1;
+    display: flex; flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    border-radius: 14px;
+    padding: 30px 20px;
+  }
+  .side .label {
+    font-size: 28px;
+    margin-bottom: 18px;
+    letter-spacing: 3px;
+    font-weight: 600;
+  }
+  .side .num {
+    font-size: 130px;
+    line-height: 1;
+    font-weight: 800;
+  }
+  .side .desc {
+    margin-top: 18px;
+    font-size: 26px;
+    letter-spacing: 1px;
+  }
+  .side.claim {
+    border: 2px solid #4a4d55;
+    color: #9a978f;
+  }
+  .side.claim .num { color: #c8c6c0; font-size: 100px; text-decoration: line-through; text-decoration-color: #d42b2b; text-decoration-thickness: 6px; }
+  .side.reality {
+    background: #2a1215;
+    border: 3px solid #d42b2b;
+  }
+  .side.reality .num { color: #d42b2b; }
+  .side.reality .label { color: #e8b23a; }
+  .side.reality .desc { color: #9a978f; }
+  .footer {
+    margin-top: 34px;
+    font-size: 24px;
+    color: #6d6b65;
+    letter-spacing: 2px;
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+  <div class="tag">承诺 vs 现实</div>
+  <div class="title">{{TITLE}}</div>
+  <div class="versus">
+    <div class="side claim">
+      <div class="label">{{LABEL1}}</div>
+      <div class="num">{{N1}}</div>
+      <div class="desc">{{DESC1}}</div>
+    </div>
+    <div class="side reality">
+      <div class="label">{{LABEL2}}</div>
+      <div class="num">{{N2}}</div>
+      <div class="desc">{{DESC2}}</div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>{{SOURCE}}</span>
+    <span>账号 · 套路拆解</span>
+  </div>
+</body>
+</html>

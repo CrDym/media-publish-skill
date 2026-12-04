@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:,">
+  <title>对话</title>
+  <style>
+    :root { --bg:#090909; --bar:#111111; --ink:#e3e3df; --muted:#898986; --rule:#292929; --teal:#9db6b1; --amber:#c4b394; --mono:"SFMono-Regular",Menlo,Consolas,"PingFang SC","Microsoft YaHei",monospace; --size:clamp(21px,1.25vw,24px); }
+    * { box-sizing:border-box; }
+    html,body { width:100%;height:100%;margin:0;overflow:hidden; }
+    body { font-family:var(--mono);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased; }
+    button,input { font:inherit; }
+    button { color:inherit;background:transparent;border:0;cursor:pointer; }
+    button:hover { color:#fff;background:#ffffff08; }
+    button:focus-visible,[tabindex]:focus-visible,input:focus-visible { outline:1px solid var(--teal);outline-offset:5px; }
+    [hidden] { display:none!important; }
+    .terminal { width:100vw;height:100dvh;position:relative;display:grid;grid-template-columns:minmax(0,3fr) minmax(310px,1fr);grid-template-rows:43px minmax(0,1fr);transform-origin:0 0; }
+    .topbar { grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:30px;padding:0 24px;background:#0d0d0d;border-bottom:1px solid var(--rule); }
+    .title-group { display:flex;align-items:center;gap:26px;min-width:0;height:100%; }
+    h1 { margin:0;font-size:18px;letter-spacing:1px;font-weight:600;white-space:nowrap; }
+    .topic { display:flex;align-items:center;align-self:stretch;padding:0 24px;background:#1b1b1b;border-left:1px solid #303030;border-right:1px solid #303030;font-size:14px;color:#aeaeaa;white-space:nowrap; }
+    .top-actions { display:flex;align-items:center;gap:24px; }
+    .model { font-size:14px;white-space:nowrap;color:#b8b8b2; }
+    .more-button { color:#9b9b96;width:27px;height:28px;letter-spacing:2px;font-size:18px; }
+    .chat-pane { position:relative;min-width:0;min-height:0;display:flex;flex-direction:column; }
+    .viewport { flex:1;min-height:0;overflow:auto;overflow-anchor:none;scrollbar-width:none; }
+    .viewport::-webkit-scrollbar { display:none; }
+    .console-content { margin:0 auto;padding:25px 26px 18px; }
+    .message { margin:0 0 20px;padding:15px 24px 17px;border-left:2px solid transparent; }
+    .message:last-child { margin-bottom:0; }
+    .user { background:#141414;border-left-color:#383a38; }
+    .role { font-size:14px;font-weight:500;line-height:24px;margin-bottom:7px;color:#a8ada8;user-select:none; }
+    .assistant .role { color:var(--amber); }
+    .message-body { min-width:0; }
+    .text { font-size:var(--size);line-height:1.72;font-weight:400;letter-spacing:.2px;overflow-wrap:anywhere; }
+    .user .text { color:#d0d0cc; }
+    .assistant .text { color:#e5e5df; }
+    .sentence { display:inline; }
+    .output-caret { display:inline-block;vertical-align:-2px;width:7px;height:22px;margin-left:5px;background:#a9aaa2; }
+    .waiting { display:flex;align-items:center;gap:7px;height:41px;color:#8c918a;font-size:13px; }
+    .waiting i { display:inline-block;width:5px;height:5px;background:#aaa99b;border-radius:50%; }
+    .waiting span { margin-left:6px; }
+    .reply-actions { display:flex;align-items:center;height:18px;margin-top:7px;gap:18px; }
+    .copy { color:#676b65;font-size:11px;padding:0;line-height:18px; }
+    .copy:hover { color:#bdc2b9;background:none; }
+    .composer-dock { flex:none;margin:0 26px 12px; }
+    .composer { padding:19px 22px 13px;background:#1e1e1e;border-left:2px solid #5b6865; }
+    .composer.focused { border-left-color:#9ab3ad; }
+    .input-line { position:relative;display:flex;align-items:flex-start;gap:12px;min-height:43px; }
+    .input-line > :not(.current-line) { position:relative;z-index:1; }
+    .current-line { position:absolute;left:24px;right:76px;top:0;height:41px;background:#e4ebdf;opacity:0;pointer-events:none; }
+    .prompt { color:#a8b9b2;font-size:26px;line-height:1.65;font-weight:400; }
+    .input-text { flex:1;min-width:0;font-size:var(--size);line-height:1.72;letter-spacing:.2px;outline:0;overflow-wrap:anywhere; }
+    .placeholder { color:#6d716b;font-size:var(--size); }
+    .input-caret { display:inline-block;vertical-align:-2px;width:10px;height:24px;background:#c7c9bf;margin-left:3px; }
+    .send { flex:none;margin:6px 0 0 12px;padding:4px 8px;font-size:12px;line-height:20px;color:#b2bbb1;border:1px solid #42483f; }
+    .send:disabled { color:#5d6259;border-color:#30342e;cursor:default; }
+    .send.sending { background:#3b463f;color:#e3e8df; }
+    .composer-footer { margin-top:14px;color:#82877c;font-size:13px;display:flex;justify-content:space-between;gap:24px; }
+    .composer-footer .agent { color:#a6b8b0;margin-right:12px; }
+    .statusbar { flex:none;min-height:32px;display:flex;align-items:center;justify-content:space-between;gap:24px;color:#a0a49a;padding:0 28px 6px;font-size:12px; }
+    .status-left { display:flex;align-items:center;gap:18px; }
+    .state-dot { width:5px;height:5px;background:#a2b4a6;display:inline-block;margin-right:8px;vertical-align:2px; }
+    .status-state { color:#a7b4a8; }
+    .status-note { color:#6d736a; }
+    .preview { display:flex;align-items:center;gap:15px; }
+    .preview.outside { position:fixed;left:24px;bottom:15px;z-index:20;padding:10px 13px;background:#191b18;border:1px solid #41483c;font-size:12px; }
+    .preview button { padding:0 5px;font-size:12px; }
+    .preview input { width:120px;height:3px;accent-color:#a3aea0;cursor:pointer; }
+    .timecode { min-width:68px;color:#7d8678;font-variant-numeric:tabular-nums; }
+    .menu { position:absolute;right:22px;top:40px;z-index:5;min-width:190px;padding:5px;background:#202020;border:1px solid #43443e;box-shadow:0 8px 30px #0003; }
+    .menu button { display:block;width:100%;text-align:left;padding:10px 12px;font-size:13px;color:#c5c9be; }
+    .toast { position:absolute;right:34px;bottom:52px;background:#272b24;border:1px solid #505a49;color:#d4deca;font-size:12px;padding:10px 14px; }
+    .sidebar { min-height:0;display:flex;flex-direction:column;padding:34px 30px 23px;background:#121212;border-left:1px solid #2a2a28; }
+    .side-caption { margin:0 0 12px;color:#868981;font-size:13px;font-weight:400; }
+    .side-title { margin:0;color:#dedfd8;font-size:23px;font-weight:600;line-height:1.55; }
+    .side-section { padding:28px 0;border-bottom:1px solid #292b26; }
+    .side-section:first-child { padding-top:0; }
+    .side-section:last-of-type { border-bottom:0; }
+    .side-heading { margin:0 0 19px;font-size:14px;color:#b9beb2;font-weight:500; }
+    .side-model { font-size:19px;color:#dedfd5;line-height:1.6; }
+    .side-provider { font-size:13px;color:#7f8778;margin-top:6px; }
+    .side-row { display:flex;justify-content:space-between;align-items:center;gap:16px;margin:13px 0;color:#8c9484;font-size:14px;line-height:1.5; }
+    .side-row span:last-child { text-align:right;color:#bec6b4; }
+    .side-row .active { color:#a5c1ab; }
+    .session-button { text-align:left;width:100%;display:flex;align-items:center;justify-content:space-between;margin-top:19px;padding:12px 13px;background:#1d1e1b;border:1px solid #34382e;color:#bfc6b3;font-size:13px; }
+    .session-button .small-dot { width:5px;height:5px;background:#a6ba9e; }
+    .side-spacer { flex:1; }
+    .new-chat { border:1px solid #383e31;color:#a7b39b;padding:10px 14px;font-size:13px;text-align:left; }
+    .new-chat .plus { margin-right:10px;color:#c3cdb6; }
+    .sidebar-footer { display:flex;justify-content:space-between;margin-top:19px;font-size:12px;color:#5f6a56; }
+    @media(max-width:1400px) {
+      :root { --size:21px; }
+      .terminal { grid-template-columns:minmax(0,3fr) minmax(285px,1fr);grid-template-rows:38px minmax(0,1fr); }
+      .topbar { padding:0 19px; }
+      .console-content { padding:19px 20px 15px; }
+      .message { padding:12px 18px;margin-bottom:17px; }
+      .role { font-size:12px;line-height:21px;margin-bottom:5px; }
+      .composer-dock { margin:0 20px 9px; }
+      .composer { padding:13px 16px 11px; }
+      .composer-footer { font-size:11px;margin-top:9px; }
+      .statusbar { min-height:29px;padding:0 22px 5px;font-size:10px; }
+      .output-caret { height:19px; }
+      .input-caret { height:21px; }
+      .sidebar { padding:25px 22px 18px; }
+      .side-section { padding:22px 0; }
+      .side-title { font-size:20px; }
+      .side-model { font-size:16px; }
+      .side-row { font-size:12px; }
+    }
+    @media(max-width:760px) {
+      :root { --size:18px; }
+      .terminal { grid-template-columns:minmax(0,1fr);grid-template-rows:49px minmax(0,1fr); }
+      .sidebar { display:none; }
+      .topbar { padding:0 17px;gap:14px; }
+      h1 { font-size:16px; }
+      .topic { display:none; }
+      .top-actions { gap:12px; }
+      .model { font-size:10px; }
+      .more-button { width:18px; }
+      .console-content { padding:18px 14px; }
+      .message { padding:12px;margin-bottom:16px; }
+      .text { line-height:1.8; }
+      .composer-dock { margin:0 14px 9px; }
+      .composer { padding:10px 12px; }
+      .send { font-size:10px;margin-left:0;padding:3px 5px; }
+      .statusbar { padding:0 17px;gap:8px;font-size:10px; }
+      .status-note,.preview input,.timecode { display:none; }
+      .preview { gap:6px; }
+      .preview button { font-size:10px;padding:0 3px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="terminal" id="terminalScene">
+    <header class="topbar">
+      <div class="title-group"><h1></h1><span class="topic"></span></div>
+      <div class="top-actions"><span class="model"></span><button id="moreButton" class="more-button" aria-label="会话选项" aria-expanded="false">···</button></div>
+    </header>
+    <div class="menu" id="moreMenu" hidden><button id="menuRead">查看全部消息</button><button id="menuReplay">重新开始</button><button id="menuPause">暂停 / 继续</button></div>
+    <main class="chat-pane is-empty" id="chatPane">
+      <section class="viewport" id="viewport" aria-label="对话输出" tabindex="0">
+        <div class="console-content" id="messages"></div>
+      </section>
+      <div class="composer-dock" id="composerDock">
+        <div class="composer" id="composer">
+          <div class="input-line">
+            <div class="current-line" id="currentLine" aria-hidden="true"></div>
+            <span class="prompt" aria-hidden="true">›</span>
+            <div class="input-text" id="composerInput" role="textbox" aria-readonly="true" aria-label="消息输入区" tabindex="0"><span id="inputValue"></span><span class="placeholder" id="placeholder">输入消息…</span><span class="input-caret" id="inputCaret" aria-hidden="true"></span></div>
+            <button class="send" id="sendButton" disabled>发送 ↵</button>
+          </div>
+          <div class="composer-footer"><span><span class="agent"></span><span id="composerHint"></span></span><span id="composerState">等待输入</span></div>
+        </div>
+      </div>
+    <footer class="statusbar">
+      <div class="status-left"><span class="status-state"><i class="state-dot" aria-hidden="true"></i><span id="status">就绪</span></span><span class="status-note" id="statusNote">对话已保存</span></div>
+      <div class="preview" id="previewControls" hidden><button id="playButton">▶ 播放</button><button id="readButton">阅读全文</button><input id="seek" type="range" min="0" max="0" step="0.1" value="0" aria-label="播放进度"><span class="timecode" id="timecode"></span></div>
+      <span id="renderHint">enter 发送 · ctrl+k 选项</span>
+    </footer>
+    </main>
+    <aside class="sidebar" aria-label="会话信息">
+      <section class="side-section">
+        <p class="side-caption">当前会话</p><h2 class="side-title"></h2>
+        <button id="sessionButton" class="session-button"><span>今天</span><i class="small-dot" aria-hidden="true"></i></button>
+      </section>
+      <section class="side-section">
+        <h3 class="side-heading">模型</h3><div class="side-model"></div><div class="side-provider"></div>
+        <div class="side-row"><span>输出</span><span>流式</span></div>
+      </section>
+      <section class="side-section" id="sessionInfo">
+        <h3 class="side-heading">会话状态</h3>
+        <div class="side-row"><span>状态</span><span class="active" id="sideStatus">就绪</span></div>
+        <div class="side-row"><span>消息</span><span id="sideMessages">0 条</span></div>
+        <div class="side-row"><span>轮次</span><span id="sideRound">—</span></div>
+        <div class="side-row"><span>输入</span><span id="sideInput">0 字</span></div>
+      </section>
+      <div class="side-spacer"></div>
+      <button class="new-chat" id="newChat"><span class="plus" aria-hidden="true">+</span>新对话</button>
+      <div class="sidebar-footer"><span id="seriesFooter"></span><span id="sideFooterState">就绪</span></div>
+    </aside>
+    <div class="toast" id="toast" role="status" hidden></div>
+  </div>
+  <!-- EPISODE_DATA -->
+  <script>
+    window.DURATION = 0;
+    window.__ready = false;
+    window.__bootError = null;
+    (() => {
+      'use strict';
+      try {
+        const $ = id => document.getElementById(id);
+        const params = new URLSearchParams(location.search);
+        const segmentMode = params.get('seg') === '1';
+        const previewMode = params.get('preview') === '1' || !segmentMode;
+        const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const speed = Math.min(20, Math.max(.1, Number(params.get('speed')) || 1));
+        const clamp = (n,lo,hi) => Math.max(lo,Math.min(hi,n));
+        const ease = n => 1-Math.pow(1-clamp(n,0,1),3);
+        const smooth = n => {n=clamp(n,0,1);return n*n*(3-2*n);};
+        const filmEnabled = params.get('view')!=='transcript'&&(!reducedMotion||segmentMode);
+        const dataElement=$('episode-data');
+        if(!dataElement) throw new Error('Missing episode-data JSON. Compile this template with an episode plan.');
+        const plan=JSON.parse(dataElement.textContent);
+        const script=plan.script;
+        const duration=Number(plan.duration);
+        const fps=Number(plan.fps);
+        if(!Array.isArray(script)||!script.length||!(duration>0)||!(fps>0)) throw new Error('Episode plan requires script, positive duration and fps.');
+        const users=script.filter(message=>message.role==='user');
+        const assistants=script.filter(message=>message.role==='assistant');
+        if(!users.length||!assistants.length) throw new Error('Episode plan requires at least one complete user/assistant turn.');
+        const firstUserAt=users[0].at;
+        const lastAssistant=assistants.at(-1);
+        const lastAssistantEnd=lastAssistant.ends;
+        const emphasis=plan.emphasis;
+        if(!emphasis||!Number.isInteger(emphasis.index)||script[emphasis.index]?.role!=='assistant'||!Number.isInteger(emphasis.offset)||emphasis.offset<0||!Number.isFinite(emphasis.at)||!Number.isFinite(emphasis.focusAt)) throw new Error('Episode plan requires a valid assistant emphasis index, offset, at and focusAt.');
+        const anticipations=users.slice(1).map(message=>[Math.max(0,message.compose[0][0]-1.2),message.compose[0][0]]);
+        const formatClock=seconds=>{const total=Math.max(0,Math.floor(seconds));return String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0');};
+        window.DURATION=duration;
+        document.title=plan.series+' · '+plan.title;
+        document.querySelector('h1').textContent=plan.series;
+        document.querySelector('.topic').textContent=plan.title;
+        document.querySelector('.side-title').textContent=plan.title;
+        document.querySelector('.model').textContent=plan.model.label;
+        document.querySelector('.side-model').textContent=plan.model.label;
+        document.querySelector('.agent').textContent=plan.model.assistant;
+        document.querySelector('.side-provider').textContent=plan.model.provider;
+        $('composerHint').textContent=plan.model.version;
+        $('seriesFooter').textContent=plan.series;
+        $('seek').max=String(duration);
+        window.CHAT_SCRIPT = script.map(({role,at,starts,ends,text}) => ({role,at,starts,ends,text}));
+        window.TIMELINE = {duration,userCommits:users.map(message=>message.at),assistantStarts:assistants.map(message=>message.starts),finalSecondSentence:emphasis.at,finalComplete:lastAssistant.chunks.at(-1)[0],finalBreath:[lastAssistantEnd,duration]};
+        const rows = script.map((message,index) => {
+          const row = document.createElement('article');
+          row.className = 'message '+(message.role === 'user' ? 'user' : 'assistant');
+          row.setAttribute('aria-label',message.role === 'user' ? '我' : plan.model.assistant);
+          row.dataset.message = index;
+          const label = document.createElement('div');
+          label.className = 'role';
+          label.textContent = message.role === 'user' ? '我' : plan.model.assistant;
+          row.appendChild(label);
+          const body = document.createElement('div');
+          body.className = 'message-body';
+          if(message.role === 'user') {
+            const text = document.createElement('div');text.className='text';text.textContent=message.text;body.appendChild(text);
+          } else {
+            body.innerHTML='<div class="waiting" aria-label="正在回复"><i></i><i></i><i></i><span>正在回复</span></div><div class="text"><span class="output-text"></span><span class="output-caret" aria-hidden="true"></span></div><div class="reply-actions"><button class="copy" aria-label="复制回复">复制</button></div>';
+            body.querySelector('.copy').addEventListener('click',async event => {
+              const button=event.currentTarget;
+              try { await navigator.clipboard.writeText(message.text);button.textContent='已复制'; } catch(_) { showToast('可选中文字复制'); }
+            });
+          }
+          row.appendChild(body);$('messages').appendChild(row);return row;
+        });
+        function latest(keys,t) { let text='';for(const [at,value] of keys) { if(t>=at) text=value;else break; }return text; }
+        function drawContent(t) {
+          let composing='',responding=false,waiting=false;
+          script.forEach((message,index) => {
+            const row=rows[index];row.hidden=t<message.at;
+            if(message.role==='user') { if(t<message.at&&t>=message.compose[0][0]) composing=latest(message.compose,t);return; }
+            const active=t>=message.at&&t<message.ends;
+            responding=responding||active;
+            const text=latest(message.chunks,t);
+            waiting=waiting||(active&&!text);
+            const output=row.querySelector('.output-text');output.textContent=text;
+            if(index===emphasis.index&&emphasis.offset>0&&text.length>=emphasis.offset) {
+              const boundary=emphasis.offset;
+              const first=document.createElement('span'),second=document.createElement('span');
+              first.className=second.className='sentence';
+              first.textContent=text.slice(0,boundary);second.textContent=text.slice(boundary);
+              output.replaceChildren(first,document.createElement('br'),second);
+            }
+            row.querySelector('.waiting').hidden=!!text;
+            row.querySelector('.text').hidden=!text;
+            row.querySelector('.output-caret').hidden=!active||!text;
+            row.querySelector('.output-caret').style.opacity=String(Math.floor(t*2.5)%2?.15:.8);
+            row.querySelector('.reply-actions').style.visibility=t>=message.ends?'visible':'hidden';
+            row.querySelectorAll('.waiting i').forEach((dot,i) => { dot.style.opacity=String(.25+.55*(1+Math.sin(t*5-i*1.2))/2); });
+          });
+          $('inputValue').textContent=composing;
+          $('placeholder').hidden=!!composing||responding;
+          $('inputCaret').hidden=responding||t>=lastAssistantEnd;
+          $('inputCaret').style.opacity=String(Math.floor(t*2)%2?.15:.9);
+          $('composer').classList.toggle('focused',!!composing||t<firstUserAt||anticipations.some(([start,end])=>t>=start&&t<end));
+          $('sendButton').disabled=!composing&&!responding;
+          $('sendButton').textContent=responding?'暂停 ■':'发送 ↵';
+          $('sendButton').classList.toggle('sending',script.some(m => m.role==='user'&&t>=m.at-.14&&t<m.at));
+          const state=waiting?'等待回复':responding?'回复中':composing?'输入中':'就绪';
+          const sent=script.filter(message=>message.role==='user'&&t>=message.at).length;
+          const received=script.filter(message=>message.role==='assistant'&&t>=message.starts).length;
+          $('chatPane').classList.toggle('is-empty',t<firstUserAt);
+          $('status').textContent=state;
+          $('statusNote').textContent=sent===0?'新对话':sent+' 轮对话 · '+(sent+received)+' 条消息';
+          $('sideStatus').textContent=state;
+          $('sideMessages').textContent=(sent+received)+' 条';
+          $('sideRound').textContent=sent?'第 '+sent+' 轮':'—';
+          $('sideInput').textContent=composing.length+' 字';
+          $('sideFooterState').textContent=state;
+          $('composerState').textContent=responding?(waiting?'等待回复':'正在输出'):composing?'输入中':'等待输入';
+          $('renderHint').textContent=responding?'esc 暂停 · ctrl+k 选项':'enter 发送 · ctrl+k 选项';
+          $('seek').value=t;
+          $('timecode').textContent=formatClock(t)+' / '+formatClock(duration);
+          $('composerDock').style.transform=t<firstUserAt?'translateY('+(parseFloat(getComputedStyle($('messages')).paddingTop)-$('composerDock').offsetTop)+'px)':'none';
+          document.body.dataset.time=t.toFixed(3);
+        }
+        let scrollPoints=[],lastSize='',currentTime=0,timer=null,manualScroll=false;
+        const events=[...new Set([0,duration,emphasis.at,...script.flatMap(m => m.role==='user'?[m.at,...m.compose.map(x=>x[0])]:[m.at,m.ends,...m.chunks.map(x=>x[0])])])].sort((a,b)=>a-b);
+        function buildScrollPoints() {
+          scrollPoints=[{t:0,value:0,from:0}];let previousTarget=0;
+          for(const time of events) {
+            drawContent(time);
+            const target=Math.max(0,$('viewport').scrollHeight-$('viewport').clientHeight);
+            if(target!==previousTarget) {const before=scrollAt(time);scrollPoints.push({t:time,value:target,from:before});previousTarget=target;}
+          }
+          lastSize=innerWidth+'x'+innerHeight;
+        }
+        function scrollAt(t) { let point=scrollPoints[0]||{t:0,value:0,from:0};for(const candidate of scrollPoints) {if(candidate.t<=t) point=candidate;else break;}return point.from+(point.value-point.from)*ease((t-point.t)/.48); }
+        function applyFilm(t) {
+          const scene=$('terminalScene');
+          // Measure the untransformed scene; the camera is applied only after these coordinates are read.
+          scene.style.transform='none';
+          scene.style.zoom='1';
+          const inputStyle=getComputedStyle($('composerInput'));
+          const lineHeight=parseFloat(inputStyle.lineHeight);
+          const caretTop=$('inputCaret').offsetTop;
+          $('currentLine').style.top=(Math.floor(Math.max(0,caretTop)/lineHeight)*lineHeight).toFixed(2)+'px';
+          $('currentLine').style.height=lineHeight.toFixed(2)+'px';
+          const typing=!!$('inputValue').textContent;
+          $('currentLine').style.opacity=typing?(t<firstUserAt?'.055':'.035'):'0';
+          const revealEvents=[...script.flatMap(message=>message.role==='user'?[message.at]:message.chunks.map(item=>item[0])),emphasis.at].sort((a,b)=>a-b);
+          const mostRecent=revealEvents.filter(at=>at<=t).at(-1);
+          const pulse=mostRecent===undefined?0:1-ease((t-mostRecent)/.7);
+          const visible=rows.map((row,index)=>row.hidden?-1:index).filter(index=>index>=0);
+          const active=visible.at(-1);
+          const finalFocus=filmEnabled?smooth((t-emphasis.focusAt)/1.4):0;
+          rows.forEach((row,index)=>{
+            const focused=index===active;
+            row.style.opacity=(index===emphasis.index?1:1-.08*pulse*(focused?0:1)-.18*finalFocus).toFixed(4);
+            if(script[index].role==='user') {
+              const channel=Math.round(20+(focused?5*pulse:0));
+              row.style.backgroundColor='rgb('+channel+','+channel+','+channel+')';
+              row.style.borderLeftColor=focused?'rgba(151,166,150,'+(.34+.3*pulse).toFixed(4)+')':'#383a38';
+            } else {
+              row.style.backgroundColor=focused?'rgba(219,225,212,'+(.022*pulse+.012*(index===emphasis.index?finalFocus:0)).toFixed(4)+')':'transparent';
+              row.style.borderLeftColor=focused?'rgba(170,180,157,'+(.12*pulse+.12*(index===emphasis.index?finalFocus:0)).toFixed(4)+')':'transparent';
+            }
+          });
+          const opening=filmEnabled?1-smooth((t-firstUserAt)/1.1):0;
+          scene.querySelector('.sidebar').style.opacity=(1-.10*opening-.06*finalFocus).toFixed(4);
+          scene.querySelector('.topbar').style.opacity=(1-.07*opening).toFixed(4);
+          let scale=1,tx=0,ty=0;
+          if(filmEnabled&&opening>0) {
+            // Keep the complete title and prompt in frame; let the right side fall outside the crop.
+            tx=0;
+            scale=1+.30*opening;
+          }
+          if(finalFocus>0) {
+            scale=1+.16*finalFocus;
+            tx=-24*finalFocus;
+            ty=-innerHeight*.16*finalFocus;
+          }
+          // Layout zoom rerasterizes type at the selected scale, avoiding a history-dependent GPU text layer.
+          scene.style.zoom=scale.toFixed(5);
+          scene.style.transform='translate('+(tx/scale).toFixed(4)+'px,'+(ty/scale).toFixed(4)+'px)';
+          scene.dataset.camera=scale.toFixed(5);
+          scene.dataset.active=active===undefined?'':String(active);
+          window.CAMERA_STATE={scale:Number(scale.toFixed(5)),x:Number(tx.toFixed(3)),y:Number(ty.toFixed(3))};
+        }
+        function render(t,follow) {t=clamp(Number(t)||0,0,duration);if(lastSize!==innerWidth+'x'+innerHeight) buildScrollPoints();drawContent(t);if(follow) $('viewport').scrollTop=scrollAt(t);applyFilm(t);currentTime=t;}
+        window.renderFrame=t => {
+          render(t,true);
+          if(!segmentMode) return;
+          // Only visible values enter the key; flowing layout is fixed by these values and viewport size.
+          return JSON.stringify({
+            size:lastSize,scroll:$('viewport').scrollTop,pane:$('chatPane').className,composerPosition:$('composerDock').style.transform,
+            film:[$('terminalScene').style.zoom,$('terminalScene').style.transform,$('terminalScene').querySelector('.sidebar').style.opacity,$('terminalScene').querySelector('.topbar').style.opacity,$('currentLine').style.cssText,...rows.map(row=>row.hidden?null:row.style.cssText)],
+            messages:rows.map((row,index)=>row.hidden?null:script[index].role==='user'?script[index].text:[
+              row.querySelector('.output-text').textContent,
+              row.querySelector('.waiting').hidden?null:[...row.querySelectorAll('.waiting i')].map(dot=>dot.style.opacity),
+              row.querySelector('.output-caret').hidden?null:row.querySelector('.output-caret').style.opacity,
+              row.querySelector('.reply-actions').style.visibility,row.querySelector('.copy').textContent
+            ]),
+            input:$('inputValue').textContent,placeholder:$('placeholder').hidden,
+            caret:$('inputCaret').hidden?null:$('inputCaret').style.opacity,
+            focused:$('composer').className,send:[$('sendButton').textContent,$('sendButton').disabled,$('sendButton').className],
+            status:[$('status').textContent,$('statusNote').textContent,$('composerState').textContent,$('renderHint').textContent],
+            sidebar:[$('sideStatus').textContent,$('sideMessages').textContent,$('sideRound').textContent,$('sideInput').textContent,$('sideFooterState').textContent],
+            menu:[$('moreMenu').hidden,$('moreButton').getAttribute('aria-expanded')],
+            toast:$('toast').hidden?null:$('toast').textContent
+          });
+        };
+        function pause() {if(timer!==null) clearInterval(timer);timer=null;$('playButton').textContent=currentTime>=duration?'↻ 重播':'▶ 播放';}
+        function play() {
+          if(reducedMotion) {pause();manualScroll=false;window.renderFrame(duration);return;}
+          pause();if(currentTime>=duration) {manualScroll=false;window.renderFrame(0);}
+          $('playButton').textContent='Ⅱ 暂停';
+          timer=setInterval(() => {render(Math.min(duration,currentTime+speed/fps),!manualScroll);if(currentTime>=duration) pause();},1000/fps);
+        }
+        function read() {pause();manualScroll=false;window.renderFrame(duration);$('moreMenu').hidden=true;}
+        function replay() {pause();manualScroll=false;window.renderFrame(0);$('moreMenu').hidden=true;play();}
+        function showToast(text) {$('toast').textContent=text;$('toast').hidden=false;setTimeout(() => {$('toast').hidden=true;},1600);}
+        $('previewControls').hidden=!previewMode;$('renderHint').hidden=previewMode;
+        if(previewMode) {$('previewControls').classList.add('outside');document.body.appendChild($('previewControls'));}
+        $('playButton').addEventListener('click',()=>timer===null?play():pause());
+        $('readButton').addEventListener('click',read);$('menuRead').addEventListener('click',read);$('menuReplay').addEventListener('click',replay);
+        $('menuPause').addEventListener('click',()=>{timer===null?play():pause();$('moreMenu').hidden=true;});
+        $('seek').addEventListener('input',event=>{pause();manualScroll=false;window.renderFrame(Number(event.target.value));});
+        $('sendButton').addEventListener('click',()=>{
+          if($('sendButton').textContent.includes('暂停')) {pause();return;}
+          const next=script.find(m=>m.role==='user'&&currentTime<m.at);
+          if(next) {manualScroll=false;window.renderFrame(next.at);play();}
+        });
+        $('composerInput').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();$('sendButton').click();}});
+        $('moreButton').addEventListener('click',()=>{$('moreMenu').hidden=!$('moreMenu').hidden;$('moreButton').setAttribute('aria-expanded',String(!$('moreMenu').hidden));});
+        $('newChat').addEventListener('click',()=>{pause();manualScroll=false;window.renderFrame(0);});
+        $('sessionButton').addEventListener('click',()=>{manualScroll=false;$('viewport').scrollTop=$('viewport').scrollHeight-$('viewport').clientHeight;});
+        $('viewport').addEventListener('wheel',()=>{manualScroll=true;},{passive:true});
+        $('viewport').addEventListener('touchmove',()=>{manualScroll=true;},{passive:true});
+        $('viewport').addEventListener('scroll',()=>{if($('viewport').scrollHeight-$('viewport').clientHeight-$('viewport').scrollTop<5) manualScroll=false;},{passive:true});
+        document.addEventListener('keydown',event=>{
+          if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k') {event.preventDefault();$('moreButton').click();}
+          if(event.key==='Escape') {if(!$('moreMenu').hidden){$('moreMenu').hidden=true;$('moreButton').setAttribute('aria-expanded','false');}else pause();}
+          if(event.code==='Space'&&!['INPUT','BUTTON'].includes(document.activeElement.tagName)&&document.activeElement.id!=='composerInput') {event.preventDefault();timer===null?play():pause();}
+        });
+        addEventListener('resize',()=>window.renderFrame(currentTime));
+        document.fonts.ready.then(()=>{
+          buildScrollPoints();window.renderFrame(params.get('view')==='transcript'||(reducedMotion&&!segmentMode)?duration:Number(params.get('t'))||0);
+          if(params.get('view')==='transcript'||(reducedMotion&&!segmentMode)) $('playButton').textContent='↻ 重播';
+          window.__ready=true;if(params.get('autoplay')==='1'&&!reducedMotion) play();
+        }).catch(error=>{window.__bootError=String(error.stack||error);});
+      } catch(error) {window.__bootError=String(error.stack||error);}
+    })();
+  </script>
+</body>
+</html>

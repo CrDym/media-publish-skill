@@ -1,0 +1,8 @@
+{
+  "name": "video-studio",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "playwright-core": "1.51.1"
+  }
+}

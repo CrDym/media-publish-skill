@@ -1,0 +1,47 @@
+# 小红书内容工作区
+
+```text
+xhs_publish/
+├── xiaohongshu-skills/    图文生成、发布和浏览器扩展（独立 Git 仓库）
+├── video-studio/          视频制作、预览和发布
+│   ├── episodes/         按期保存成片、封面和发布记录
+│   ├── series/           栏目模板
+│   └── tools/            渲染和发布工具
+└── xhs_output/            图文工作资料
+    ├── records/          已发布书单和已评论笔记的台账
+    ├── drafts/           图文草稿
+    └── preview/          待检查的图文预览
+```
+
+## 图文发布
+
+在 `xiaohongshu-skills/` 执行书单脚本。单本书用 `scripts/publish_deep_review.py`，跨书主题用 `scripts/publish_thematic_series.py`。登录检查、查重和定时发布步骤见[书单发布指南](xiaohongshu-skills/skills/xhs-book-publish/SKILL.md)。
+
+图文台账位于 `xhs_output/records/`。[已发布书单](xhs_output/records/published_books.json) · [已评论笔记](xhs_output/records/commented_posts.json)
+
+## 视频发布
+
+在 `video-studio/` 制作视频。每期的 `episode.json`、封面、成片和 `publish/status.md` 放在同一个单集目录。通过 `ego-browser` 在创作者后台发布，核对状态后写回该集记录。[视频工作指南](video-studio/README.md)
+
+## 发布确认、状态核对与 48 小时复盘
+
+从 `xiaohongshu-skills/` 执行下列命令。图文用书单脚本的 `--prepare <目录>` 生成预览和提交文件。视频使用单集目录里的成片、封面和发布文案。备齐素材后，将标题、正文、话题、图片顺序或视频、封面及发布时间交给用户一次确认。内部期数放在单集目录与归档记录里。用 `publish_draft.py approve` 保存确认稿，用 `verify` 核对当前文件。
+
+```sh
+uv run python scripts/publish_draft.py approve --help
+uv run python scripts/publish_draft.py verify --draft <确认稿.json>
+```
+
+图文用原书单脚本的 `--approved-draft <确认稿.json>` 提交。视频通过 `ego-browser` 按 `verify` 输出填写表单，核对画面和设置后，在点击发布前运行 `uv run python scripts/staged_book.py --begin <确认稿.json>` 登记提交。表单确认稿有变化时重新确认。提交超时就按笔记 ID 或完整标题核对后台记录，核实结果后再处理。同一份确认稿已有提交记录时，脚本会拒绝再次提交。
+
+```sh
+node scripts/capture_creator.mjs --out ../xhs_output/reviews
+uv run python scripts/update_scheduled_status.py --snapshot <采集目录>/creator.json --title '确认后的标题'
+uv run python scripts/update_scheduled_status.py --snapshot <采集目录>/creator.json --episodes ../video-studio/episodes --dry-run
+uv run python scripts/update_scheduled_status.py --snapshot <采集目录>/creator.json --episodes ../video-studio/episodes
+uv run python scripts/review_48h.py --manifest <采集目录>/publications.json --metrics <采集目录>/metrics.json --records ../xhs_output/reviews/review_history.json
+```
+
+状态以创作者后台回填，图文写入发布台账，视频写入单集 `publish/platform.json`。查询结果为空时，扩大采集页数或到后台复核该笔记。台账 `.bak` 保留上一个有效版本，写入相关测试使用临时目录。
+
+复盘按笔记 ID 关联发布和采集记录。采集命令会尝试读取发布后 48–54 小时内的笔记指标，报告选择最接近 48 小时的观测。图文比较曝光、封面点击率、收藏数。视频比较 2 秒退出率、平均观看时长、完播率。平台未提供的字段显示为缺失。采集由上述命令触发，日常需在观察窗口内运行。

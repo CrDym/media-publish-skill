@@ -1,0 +1,12 @@
+.venv/
+node_modules/
+__pycache__/
+out/
+.DS_Store
+
+# 单集目录内生成产物（保留 episode.json、cover.html 与 publish/ 文档）
+# 递归匹配，覆盖单集内的子目录
+episodes/**/index.html
+episodes/**/*.mp4
+episodes/**/*.png
+episodes/**/*.jpg

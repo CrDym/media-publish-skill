@@ -3,3 +3,16 @@ xiaohongshu-skills/
 __pycache__/
 *.pyc
 .ruff_cache/
+/.sisyphus/
+/xhs_output/preview/
+/xhs_output/reviews/
+/xhs_output/records/*.bak
+/xhs_output/records/*.lock
+
+# 产物与依赖（不进仓库）
+.opencode/
+video-studio/episodes/
+video-studio/node_modules/
+toutiao-writing/output/
+toutiao-writing/image-engine/out/
+xhs_output/drafts/
