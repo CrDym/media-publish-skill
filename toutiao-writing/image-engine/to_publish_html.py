@@ -34,8 +34,8 @@ def convert(text: str):
         if not line:
             flush_para()
             continue
-        # 小标题：短行、无句号结尾、以幕/节/数字开头，或独立的防割指南标题
-        if re.match(r"^(第[一二三四五六七八九十\d]+[幕节]|[一二三四五六七八九十]、|防割指南)", line) and len(line) < 40:
+        # 小标题：短行、以幕/节/步/条/招/部分等开头，或独立的防割指南标题
+        if re.match(r"^(第[一二三四五六七八九十\d]+[幕节步条招部分章]|[一二三四五六七八九十]、|防割指南|[^\s，。]{2,20}：)", line) and len(line) < 40:
             flush_para()
             html_parts.append(f"<h1>{line}</h1>")
             continue

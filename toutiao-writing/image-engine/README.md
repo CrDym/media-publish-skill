@@ -32,6 +32,14 @@ cd image-engine
 python3 render.py <模板名> <data.json> --out out/<名>.png
 ```
 
+## AI 味扫描
+
+```bash
+python3 ai_flavor_check.py <正文.txt>
+```
+
+三层量化检查：A 套话层（FAIL）/ B 指纹层（连接词、句长方差、真人痕迹，WARN）/ C 结构层（结尾升华、排比密度，WARN）。退出码 0=PASS 1=WARN 2=FAIL。阈值按扒皮文体校准——这类文章本身就该有口语、有判断、有梗。
+
 数据 JSON 例子见 output 里已有文章的填充实例。`链条` 模板的 STEPS 是字符串数组。
 
 ## 选模板规则（按文章内容）
