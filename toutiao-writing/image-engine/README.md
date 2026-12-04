@@ -14,7 +14,7 @@
 - 深色底 `#14161c`，主色刺目红 `#d42b2b` + 警示金 `#e8b23a`
 - 字体统一黑体类（PingFang SC / Hiragino Sans GB），数字 weight 800
 - 尺寸 1080×720，渲染时 deviceScaleFactor=2（输出 2160×1440）
-- 落款统一「来源 | 账号 · 套路拆解」
+- 落款水印通过 `../private/config.local.json` 的 `watermark` 注入（不进 git）；未配置时用通用占位
 
 ## 现有模板
 

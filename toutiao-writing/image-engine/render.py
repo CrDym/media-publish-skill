@@ -23,6 +23,10 @@ def fill(template_html: str, data: dict) -> str:
             raise SystemExit(f"模板占位 {{{{{key}}}}} 缺少数据")
         return str(data[key])
 
+    # 水印：优先数据里的 WATERMARK，其次本地私密配置，最后通用占位
+    if "WATERMARK" not in data:
+        data["WATERMARK"] = _load_watermark()
+
     # 链条模板：STEPS 数组渲染为步骤节点
     if "STEPS" in data:
         steps = data["STEPS"]
@@ -40,6 +44,17 @@ def fill(template_html: str, data: dict) -> str:
         template_html = template_html.replace("<!--STEPS-->", "\n".join(html_parts))
 
     return re.sub(r"\{\{(\w+)\}\}", repl, template_html)
+
+
+def _load_watermark() -> str:
+    """读本地私密水印配置（不进 git）。没有则用通用占位。"""
+    cfg = ENGINE.parent / "private" / "config.local.json"
+    if cfg.exists():
+        try:
+            return json.loads(cfg.read_text(encoding="utf-8"))["watermark"]
+        except (json.JSONDecodeError, KeyError):
+            pass
+    return "套路拆解"
 
 
 def render(template: str, data: dict, out: Path) -> None:
