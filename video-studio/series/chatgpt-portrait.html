@@ -314,7 +314,7 @@
            const show = t >= plan.hookUntil && t >= showAt;
           if (isUser && t >= plan.hookUntil && t >= message.compose[0][0] && t < message.at) composed = contentAt(message.compose, t);
           node.element.hidden = !show;
-          const focus = !isUser && node.index === plan.emphasis.index && t >= plan.emphasis.at && plan.emphasis.offset > 0;
+          const focus = node.index === plan.emphasis.index && t >= plan.emphasis.at && plan.emphasis.offset > 0;
           node.plain.textContent = focus ? value.slice(0, plan.emphasis.offset) : value;
           node.emphasis.textContent = focus ? value.slice(plan.emphasis.offset) : '';
           let pulse = '';

@@ -9,7 +9,7 @@ xhs_publish/
 │   ├── publish.md         头条后台发布流程
 │   ├── image-engine/      代码渲染的模板化配图引擎
 │   └── output/            文章交付物（产物，不进 git）
-├── xiaohongshu-skills/    小红书图文生成、发布和浏览器扩展（独立 Git 仓库）
+├── xiaohongshu-skills/    小红书图文生成、发布和浏览器扩展
 ├── video-studio/          小红书视频制作、预览和发布
 │   ├── episodes/          按期保存成片、封面和发布记录（产物，不进 git）
 │   ├── series/            栏目模板
@@ -25,7 +25,7 @@ xhs_publish/
 在 `toutiao-writing/` 执行头条写作与发布。全流程：选题 → 案例检索 → 成稿 → 模板配图 → 排版转换 → ego-browser 填进头条后台。
 
 - 写作方法与文体配方：[toutiao-writing/SKILL.md](toutiao-writing/SKILL.md)
-- 配图引擎（4 个固定模板：封面/钱链解剖/对比/链条）：[image-engine/README.md](toutiao-writing/image-engine/README.md)
+- 配图引擎提供封面、钱链解剖、对比、链条、时间线、核对清单、引文卡、多方案对照表和条形图。[模板与用法](toutiao-writing/image-engine/README.md)
 - 后台发布流程（含全部踩坑规则）：[toutiao-writing/publish.md](toutiao-writing/publish.md)
 
 核心边界：**AI 负责到「填好后台」，发布按钮永远用户确认后点**。发布时必勾「引用AI」声明。
@@ -42,7 +42,7 @@ xhs_publish/
 
 ## 发布确认、状态核对与 48 小时复盘
 
-从 `xiaohongshu-skills/` 执行下列命令。图文用书单脚本的 `--prepare <目录>` 生成预览和提交文件。视频使用单集目录里的成片、封面和发布文案。备齐素材后，将标题、正文、话题、图片顺序或视频、封面及发布时间交给用户一次确认。内部期数放在单集目录与归档记录里。用 `publish_draft.py approve` 保存确认稿，用 `verify` 核对当前文件。
+从 `xiaohongshu-skills/` 执行下列命令。图文用书单脚本的 `--prepare <目录>` 生成预览和提交文件。视频使用单集目录里的成片、封面和发布文案。备齐素材后，和用户一起确认标题、正文、话题、图片顺序或视频、封面、可见范围、发布时间和内容类型声明。内部期数放在单集目录与归档记录里。用 `publish_draft.py approve` 保存确认稿，用 `verify` 核对当前文件。确认稿选择「笔记含AI合成内容」时，在 `approve` 命令中加 `--ai-declaration`。
 
 ```sh
 uv run python scripts/publish_draft.py approve --help
@@ -56,13 +56,16 @@ node scripts/capture_creator.mjs --out ../xhs_output/reviews
 uv run python scripts/update_scheduled_status.py --snapshot <采集目录>/creator.json --title '确认后的标题'
 uv run python scripts/update_scheduled_status.py --snapshot <采集目录>/creator.json --episodes ../video-studio/episodes --dry-run
 uv run python scripts/update_scheduled_status.py --snapshot <采集目录>/creator.json --episodes ../video-studio/episodes
-uv run python scripts/review_48h.py --manifest <采集目录>/publications.json --metrics <采集目录>/metrics.json --records ../xhs_output/reviews/review_history.json
 ```
 
 状态以创作者后台回填，图文写入发布台账，视频写入单集 `publish/platform.json`。查询结果为空时，扩大采集页数或到后台复核该笔记。台账 `.bak` 保留上一个有效版本，写入相关测试使用临时目录。
 
-复盘按笔记 ID 关联发布和采集记录。采集命令会尝试读取发布后 48–54 小时内的笔记指标，报告选择最接近 48 小时的观测。图文比较曝光、封面点击率、收藏数。视频比较 2 秒退出率、平均观看时长、完播率。平台未提供的字段显示为缺失。采集由上述命令触发，日常需在观察窗口内运行。
+需要做 48 小时复盘时，在发布后 48–54 小时运行采集，再用快照目录中的发布清单和指标生成报告。报告按笔记 ID 匹配最接近 48 小时的观测。图文看曝光、封面点击率和收藏数，视频看 2 秒退出率、平均观看时长和完播率。平台未提供的字段显示为缺失。
+
+```sh
+uv run python scripts/review_48h.py --manifest <采集目录>/publications.json --metrics <采集目录>/metrics.json --records ../xhs_output/reviews/review_history.json
+```
 
 ## Git
 
-主仓库 `git@github.com:CrDym/media-publish-skill.git`（分支 `main`）管理代码与台账，产物（视频、图片、草稿）和 `xiaohongshu-skills` 独立子仓库不进主仓库。
+主仓库 `git@github.com:CrDym/media-publish-skill.git`（分支 `main`）管理代码与台账，包括 `xiaohongshu-skills/`。视频、图片、草稿、依赖与本地工具配置由 Git 忽略。小红书工具源自 `autoclaw-cc/xiaohongshu-skills`，署名和许可证见 [MIT LICENSE](xiaohongshu-skills/LICENSE)。

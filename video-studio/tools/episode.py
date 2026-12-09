@@ -177,8 +177,12 @@ def make_plan(data):
     if not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,47}', episode_id):
         raise ValueError('id 可用小写英文字母、数字和连字符')
     raw = data.get('messages')
-    if not isinstance(raw, list) or len(raw) < 2 or len(raw) % 2:
+    if not isinstance(raw, list) or len(raw) < 2:
         raise ValueError('messages 需要至少一轮完整对话')
+    if len(raw) % 2 and not (
+        data.get('format') == 'portrait' and data.get('appearance') == 'replay' and 'timing' in data
+    ):
+        raise ValueError('以用户消息结束时需要竖屏聊天回放和自定义 timing')
     messages = []
     for index, item in enumerate(raw):
         role = 'assistant' if index % 2 else 'user'
@@ -223,7 +227,7 @@ def make_plan(data):
         'id': episode_id, 'title': text(data, 'title'),
         'series': '再问一句', 'model': model, 'duration': duration, 'fps': FPS,
         'format': episode_format,
-        'script': timeline, 'emphasis': {**emphasis, 'index': len(timeline) - 1},
+        'script': timeline, 'emphasis': {'index': len(timeline) - 1, **emphasis},
         'typing': [[at for at, _ in item['compose']] for item in timeline[::2]],
         'send': [item['at'] for item in timeline[::2]],
         'replies': [item['starts'] for item in timeline[1::2]],

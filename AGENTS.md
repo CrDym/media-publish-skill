@@ -11,7 +11,7 @@
 | 环节 | 入口 | 说明 |
 |---|---|---|
 | 写作方法 | [toutiao-writing/SKILL.md](toutiao-writing/SKILL.md) | 扒皮文体配方、红线、工作流 |
-| 配图 | [toutiao-writing/image-engine/README.md](toutiao-writing/image-engine/README.md) | 4 个固定模板，填数据渲染 |
+| 配图 | [toutiao-writing/image-engine/README.md](toutiao-writing/image-engine/README.md) | 选择模板，填数据渲染 |
 | 发布 | [toutiao-writing/publish.md](toutiao-writing/publish.md) | ego-browser 后台流程、踩坑规则 |
 
 关键边界：
@@ -30,8 +30,8 @@
 
 | 脚本 | 用途 | 命令示例 |
 |---|---|---|
-| `publish_deep_review.py` | 深度解读 | `uv run python scripts/publish_deep_review.py ... --quotes "金句1\|\|金句2"` |
-| `publish_thematic_series.py` | 主题系列 | `uv run python scripts/publish_thematic_series.py "主题" --quotes "书:作者:金句"` |
+| `publish_deep_review.py` | 深度解读 | `uv run python scripts/publish_deep_review.py "书名" "作者" "标题" --quotes "金句1\|\|金句2" --prepare ../xhs_output/drafts/当前书单` |
+| `publish_thematic_series.py` | 主题系列 | `uv run python scripts/publish_thematic_series.py "主题" --quotes "书:作者:金句" --prepare ../xhs_output/drafts/当前主题` |
 
 1. 用 `uv run python scripts/cli.py check-login` 检查登录。
 2. 采集创作者后台状态，并用 `uv run python scripts/update_scheduled_status.py --snapshot <采集目录>/creator.json` 回填。
@@ -47,4 +47,4 @@
 
 ## Git 规范
 
-主仓库 `git@github.com:CrDym/media-publish-skill.git`（分支 `main`）。代码与台账进主仓库；产物（视频、图片、草稿）、依赖、本地工具配置、`xiaohongshu-skills` 独立子仓库不进。`xiaohongshu-skills/` 使用独立的 Git 仓库。
+主仓库 `git@github.com:CrDym/media-publish-skill.git`（分支 `main`）统一管理代码和台账，`xiaohongshu-skills/` 的改动在主仓库开分支并通过 PR 合入。视频、图片、草稿、依赖和本地工具配置留在工作区，由 Git 忽略。
