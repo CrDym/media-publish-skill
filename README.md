@@ -34,7 +34,7 @@ xhs_publish/
 
 在 `xiaohongshu-skills/` 执行书单脚本。单本书用 `scripts/publish_deep_review.py`，跨书主题用 `scripts/publish_thematic_series.py`。登录检查、查重和定时发布步骤见[书单发布指南](xiaohongshu-skills/skills/xhs-book-publish/SKILL.md)。
 
-图文台账位于 `xhs_output/records/`。[已发布书单](xhs_output/records/published_books.json) · [已评论笔记](xhs_output/records/commented_posts.json)
+书单发布记录保存在本地 `xhs_output/records/published_books.json`。换机器时，从自己的备份恢复这份台账后再执行发布查重。[已评论笔记](xhs_output/records/commented_posts.json)
 
 ## 小红书视频发布
 
@@ -68,4 +68,4 @@ uv run python scripts/review_48h.py --manifest <采集目录>/publications.json 
 
 ## Git
 
-主仓库 `git@github.com:CrDym/media-publish-skill.git`（分支 `main`）管理代码与台账，包括 `xiaohongshu-skills/`。视频、图片、草稿、依赖与本地工具配置由 Git 忽略。小红书工具源自 `autoclaw-cc/xiaohongshu-skills`，署名和许可证见 [MIT LICENSE](xiaohongshu-skills/LICENSE)。
+主仓库 `git@github.com:CrDym/media-publish-skill.git`（分支 `main`）管理代码，包括 `xiaohongshu-skills/`。书单发布记录、视频、图片、草稿、依赖与本地工具配置由 Git 忽略。小红书工具源自 `autoclaw-cc/xiaohongshu-skills`，署名和许可证见 [MIT LICENSE](xiaohongshu-skills/LICENSE)。

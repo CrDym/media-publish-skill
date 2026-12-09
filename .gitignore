@@ -5,6 +5,7 @@ __pycache__/
 /.sisyphus/
 /xhs_output/preview/
 /xhs_output/reviews/
+/xhs_output/records/published_books.json
 /xhs_output/records/*.bak
 /xhs_output/records/*.lock
 
