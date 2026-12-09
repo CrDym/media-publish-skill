@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --background: #14161c;
+    --foreground: #f5f3ee;
+    --muted: #b5b1a7;
+    --red: #d42b2b;
+    --gold: #e8b23a;
+    --rule: #363941;
+    --label-width: 288px;
+    --value-width: 100px;
+    --column-gap: 20px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { width: 1080px; height: 720px; background: var(--background); }
+  body {
+    width: 1080px;
+    height: 720px;
+    overflow: hidden;
+    padding: 48px 64px 40px;
+    display: flex;
+    flex-direction: column;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .header {
+    flex: none;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .title {
+    padding-left: 20px;
+    border-left: 6px solid var(--red);
+    font-size: 44px;
+    font-weight: 700;
+    line-height: 1.22;
+    letter-spacing: 1px;
+    overflow-wrap: anywhere;
+  }
+  .chart-context {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 24px;
+    align-items: start;
+    margin-top: 14px;
+    font-size: 28px;
+    line-height: 1.25;
+  }
+  .scope { color: var(--muted); overflow-wrap: anywhere; }
+  .unit { color: var(--gold); font-weight: 700; white-space: nowrap; }
+  .chart {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    margin-top: 18px;
+  }
+  .chart-rows {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-auto-rows: minmax(0, 1fr);
+    row-gap: 6px;
+  }
+  .chart-rows::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--label-width) + var(--column-gap));
+    top: 0;
+    bottom: -9px;
+    width: 2px;
+    background: #77736b;
+  }
+  .bar-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--label-width) minmax(0, 1fr) var(--value-width);
+    column-gap: var(--column-gap);
+    align-items: center;
+  }
+  .bar-label {
+    min-width: 0;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  .bar-track { display: block; height: 24px; background: #343740; }
+  .bar-fill {
+    display: block;
+    width: clamp(0%, var(--bar-width, 0%), 100%);
+    height: 100%;
+    background: var(--gold);
+  }
+  .bar-value {
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .chart-axis {
+    position: relative;
+    flex: none;
+    height: 32px;
+    margin: 8px calc(var(--value-width) + var(--column-gap)) 0 calc(var(--label-width) + var(--column-gap));
+    border-top: 1px solid #77736b;
+  }
+  .axis-zero {
+    position: absolute;
+    top: 4px;
+    left: 0;
+    color: var(--muted);
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    transform: translateX(-50%);
+  }
+  .footer {
+    flex: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 24px;
+    align-items: end;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
+    color: var(--muted);
+    font-size: 28px;
+    line-height: 1.25;
+  }
+  .source { overflow-wrap: anywhere; }
+  .watermark { color: #d7d2c7; font-weight: 600; letter-spacing: 1px; white-space: nowrap; }
+</style>
+</head>
+<body>
+  <header class="header">
+    <h1 class="title">{{TITLE}}</h1>
+    <div class="chart-context">
+      <span class="scope">统计口径：{{SCOPE}}</span>
+      <span class="unit">单位：{{UNIT}}</span>
+    </div>
+  </header>
+  <main class="chart">
+    <div class="chart-rows">
+      <!--BARS-->
+    </div>
+    <div class="chart-axis" aria-hidden="true"><span class="axis-zero">0</span></div>
+  </main>
+  <footer class="footer">
+    <span class="source">{{SOURCE}}</span>
+    <span class="watermark">{{WATERMARK}}</span>
+  </footer>
+</body>
+</html>

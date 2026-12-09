@@ -11,7 +11,7 @@
 | 环节 | 入口 | 说明 |
 |---|---|---|
 | 写作方法 | [toutiao-writing/SKILL.md](toutiao-writing/SKILL.md) | 扒皮文体配方、红线、工作流 |
-| 配图 | [toutiao-writing/image-engine/README.md](toutiao-writing/image-engine/README.md) | 4 个固定模板，填数据渲染 |
+| 配图 | [toutiao-writing/image-engine/README.md](toutiao-writing/image-engine/README.md) | 选择模板，填数据渲染 |
 | 发布 | [toutiao-writing/publish.md](toutiao-writing/publish.md) | ego-browser 后台流程、踩坑规则 |
 
 关键边界：

@@ -25,7 +25,7 @@ xhs_publish/
 在 `toutiao-writing/` 执行头条写作与发布。全流程：选题 → 案例检索 → 成稿 → 模板配图 → 排版转换 → ego-browser 填进头条后台。
 
 - 写作方法与文体配方：[toutiao-writing/SKILL.md](toutiao-writing/SKILL.md)
-- 配图引擎（4 个固定模板：封面/钱链解剖/对比/链条）：[image-engine/README.md](toutiao-writing/image-engine/README.md)
+- 配图引擎提供封面、钱链解剖、对比、链条、时间线、核对清单、引文卡、多方案对照表和条形图。[模板与用法](toutiao-writing/image-engine/README.md)
 - 后台发布流程（含全部踩坑规则）：[toutiao-writing/publish.md](toutiao-writing/publish.md)
 
 核心边界：**AI 负责到「填好后台」，发布按钮永远用户确认后点**。发布时必勾「引用AI」声明。
