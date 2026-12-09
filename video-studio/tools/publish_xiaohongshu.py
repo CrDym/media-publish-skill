@@ -334,8 +334,6 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> None:
     args = build_parser().parse_args(argv)
 
-    if args.fill and args.publish:
-        _error("--fill 与 --publish 互斥，请二选一")
     if args.publish and args.schedule_at:
         _error(
             "--publish 与 --schedule-at 不可同时使用：底层 publish-video 的点击步骤"

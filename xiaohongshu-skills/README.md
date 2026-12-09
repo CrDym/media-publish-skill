@@ -202,13 +202,11 @@ xiaohongshu-skills/
 │   │   ├── types.py                # 数据类型
 │   │   ├── errors.py               # 异常体系
 │   │   ├── urls.py                 # URL 常量
-│   │   ├── cookies.py              # Cookie 持久化
 │   │   └── human.py                # 行为模拟
 │   ├── cli.py                      # 统一 CLI 入口
 │   ├── bridge_server.py            # 本地通信服务
 │   ├── image_downloader.py         # 媒体下载（SHA256 缓存）
-│   ├── title_utils.py              # UTF-16 标题长度计算
-│   └── run_lock.py                 # 单实例锁
+│   └── title_utils.py              # UTF-16 标题长度计算
 ├── skills/                         # Claude Code Skills 定义
 │   ├── xhs-auth/SKILL.md
 │   ├── xhs-publish/SKILL.md

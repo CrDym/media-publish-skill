@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""文章配图渲染引擎：固定模板 + YAML 数据 → PNG。
+"""文章配图渲染引擎：固定模板 + JSON 数据 → PNG。
 
 用法：
   render.py <template> <data.json> [--out out.png]
-  render.py --batch images.yaml --outdir out/
 
-模板在 templates/ 下，HTML 中用 {{KEY}} 占位，数据 JSON/YAML 提供值。
+模板在 templates/ 下，HTML 中用 {{KEY}} 占位，JSON 数据提供值。
 """
 import json
 import math
@@ -192,8 +191,6 @@ def main() -> None:
     if not args or args[0] in ("-h", "--help"):
         print(__doc__)
         return
-    if args[0] == "--batch":
-        raise SystemExit("--batch 暂未实现，先单张渲染")
     template = args[0]
     data = json.loads(Path(args[1]).read_text(encoding="utf-8"))
     out = Path(args[args.index("--out") + 1]) if "--out" in args else Path(f"{template}.png")

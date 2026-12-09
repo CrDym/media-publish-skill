@@ -446,11 +446,6 @@ def verify_draft(path: Path) -> VerificationResult:
         # 审批时未提供标签文件 → 期望空标签列表；无源文件可重算，跳过（不记 match/mismatch）
         pass
 
-    # ── 定时/可见/类型 ─────────────────────────────────────────────────
-    _compare("schedule_at", approved.get("schedule_at"), approved.get("schedule_at"))
-    _compare("visibility", approved.get("visibility", ""), approved.get("visibility", ""))
-    _compare("kind", approved.get("kind", ""), approved.get("kind", ""))
-
     # ── 媒体哈希 ───────────────────────────────────────────────────────
     approved_media = approved.get("media", []) or []
     if len(approved_media) == 0:
@@ -496,12 +491,6 @@ def verify_draft(path: Path) -> VerificationResult:
                 )
     else:
         matches.append("cover: 未审批封面（可选，跳过）")
-
-    # schedule_at / visibility / kind 在 verify 阶段为"审批值自比"（无对应源
-    # 文件可重算），恒真且对"当前文件一致性"校验无意义，移除以避免误导。
-    matches = [
-        m for m in matches if not m.startswith(("schedule_at:", "visibility:", "kind:"))
-    ]
 
     return VerificationResult(
         success=len(mismatches) == 0,
