@@ -3317,7 +3317,7 @@
     "title": "百草园藏着回不去的童年",
     "reason": "鲁迅把童年旧事写得很轻，也很疼：百草园的自在、三味书屋的规训、阿长的笨拙爱意，都在提醒我们，长大不是忘掉过去，而是重新理解那些曾经委屈又温暖的瞬间。",
     "date": "2026-08-30",
-    "status": "已发布",
+    "status": "已公开",
     "scheduled_at": null,
     "type": "deep_review",
     "visual_template": "warm",
@@ -3332,7 +3332,11 @@
       "父亲的病床前，孩子忽然长大",
       "旧事被捡起，才知道疼有余温",
       "成年后回头，童年仍在发问"
-    ]
+    ],
+    "note_id": "6a93c80a000000002903428c",
+    "platform_checked_at": "2026-12-04T17:56:45.541000+08:00",
+    "note_url": "https://www.xiaohongshu.com/explore/6a93c80a000000002903428c",
+    "published_at": "2026-08-30T06:05:52.000Z"
   },
   {
     "book_name": "双城记",
@@ -3340,7 +3344,7 @@
     "title": "他替情敌走上断头台",
     "reason": "《双城记》把革命、复仇和爱情放在同一把刀下：达尔内想逃离出身，卡尔顿却替情敌走向断头台。它最动人的地方，是让荒唐的一生在最后一次选择里变得有重量。",
     "date": "2026-08-31",
-    "status": "已发布",
+    "status": "已公开",
     "scheduled_at": null,
     "type": "deep_review",
     "visual_template": "dark",
@@ -3355,7 +3359,11 @@
       "最动人的牺牲不是表演",
       "时代要复仇，个人要选择",
       "有人替你赴死，也替自己重生"
-    ]
+    ],
+    "note_id": "6a9519c3000000002102c059",
+    "platform_checked_at": "2026-12-07T14:55:05.119000+08:00",
+    "note_url": "https://www.xiaohongshu.com/explore/6a9519c3000000002102c059",
+    "published_at": "2026-08-31T06:06:43.000Z"
   },
   {
     "book_name": "一地鸡毛",
@@ -3363,7 +3371,7 @@
     "title": "单位分房撕开体面日子",
     "reason": "刘震云把一个小职员的买菜、分房、孩子入托写成现实显影：压垮人的常常不是大灾难，而是每天都绕不开的小事和人情。",
     "date": "2026-09-02",
-    "status": "已发布",
+    "status": "已公开",
     "scheduled_at": null,
     "type": "deep_review",
     "visual_template": "warm",
@@ -3378,7 +3386,11 @@
       "亲密关系被琐事磨薄",
       "普通人的崩溃很安静",
       "日子碎了还得上班"
-    ]
+    ],
+    "note_id": "6a97825100000000120361d0",
+    "platform_checked_at": "2026-12-07T14:55:05.119000+08:00",
+    "note_url": "https://www.xiaohongshu.com/explore/6a97825100000000120361d0",
+    "published_at": "2026-09-02T01:57:25.000Z"
   },
   {
     "book_name": "流金岁月",
@@ -3386,7 +3398,7 @@
     "title": "朱锁锁为何不回头？",
     "reason": "平台侧表现导出已确认该标题存在；本地脚本此前在发布后 bridge 回包超时，未能写入完整记录。",
     "date": "2026-09-03",
-    "status": "已发布",
+    "status": "已公开",
     "scheduled_at": null,
     "type": "deep_review",
     "visual_template": "white",
@@ -3394,7 +3406,11 @@
     "content_structure": "book_reason_quotes",
     "title_pattern": "question",
     "quotes": [],
-    "reconciled_from_platform": true
+    "reconciled_from_platform": true,
+    "note_id": "6a991567000000002b011261",
+    "platform_checked_at": "2026-12-07T14:55:05.119000+08:00",
+    "note_url": "https://www.xiaohongshu.com/explore/6a991567000000002b011261",
+    "published_at": "2026-09-03T06:37:14.000Z"
   },
   {
     "book_name": "第一炉香",
@@ -3402,7 +3418,7 @@
     "title": "葛薇龙还能回头吗？",
     "reason": "《第一炉香》写葛薇龙从求学寄居到一步步被欲望和关系困住。张爱玲最狠的地方，是让她并非全然无知，而是在看见代价后仍舍不得抽身。写给正在关系里反复内耗、需要一点清醒的人。",
     "date": "2026-09-04",
-    "status": "已发布",
+    "status": "已公开",
     "scheduled_at": null,
     "type": "deep_review",
     "visual_template": "dark",
@@ -3417,7 +3433,11 @@
       "她不是不懂，只是不甘心醒",
       "一炉香烧完，青春也被典当",
       "最贵的不是爱情，是回头的力气"
-    ]
+    ],
+    "note_id": "6a9a60ba000000002b000997",
+    "platform_checked_at": "2026-12-07T14:55:05.119000+08:00",
+    "note_url": "https://www.xiaohongshu.com/explore/6a9a60ba000000002b000997",
+    "published_at": "2026-09-04T06:10:50.000Z"
   },
   {
     "book_name": "喜福会",
@@ -3425,7 +3445,7 @@
     "title": "四个母亲藏着四种痛",
     "reason": "谭恩美把四对华裔母女写进牌桌和旧记忆里。母亲想把苦难翻译成保护，女儿却常听成控制。适合在和家人互相刺痛后收藏，慢慢看懂那些说不出口的爱。",
     "date": "2026-09-05",
-    "status": "已发布",
+    "status": "已公开",
     "scheduled_at": null,
     "type": "deep_review",
     "visual_template": "white",
@@ -3440,7 +3460,11 @@
       "听懂母亲先看见她的伤",
       "沉默里也有没说完的爱",
       "女儿终会带着母亲远行"
-    ]
+    ],
+    "note_id": "6a9bb1470000000029017ecc",
+    "platform_checked_at": "2026-12-07T14:55:05.119000+08:00",
+    "note_url": "https://www.xiaohongshu.com/explore/6a9bb1470000000029017ecc",
+    "published_at": "2026-09-05T06:06:52.000Z"
   },
   {
     "book_name": "山月记",
@@ -3448,7 +3472,7 @@
     "title": "李征为什么变成虎？",
     "reason": "《山月记》写的不是怪谈，而是一个人怎样被自尊、羞耻和才华焦虑慢慢吞掉。李征的可怕之处，是我们都在他身上看见过一点自己：想被认可，又怕被看穿。",
     "date": "2026-09-06",
-    "status": "已发布",
+    "status": "已公开",
     "scheduled_at": null,
     "type": "deep_review",
     "visual_template": "warm",
@@ -3463,7 +3487,11 @@
       "他不是突然成虎，是早就离开人群",
       "真正困住李征的，是羞耻和骄傲",
       "人最痛的不是平庸，是不肯承认平庸"
-    ]
+    ],
+    "note_id": "6a9d0274000000001103ad5f",
+    "platform_checked_at": "2026-12-07T14:55:05.119000+08:00",
+    "note_url": "https://www.xiaohongshu.com/explore/6a9d0274000000001103ad5f",
+    "published_at": "2026-09-06T06:05:25.000Z"
   },
   {
     "book_name": "人世间",
@@ -3471,7 +3499,7 @@
     "title": "周家最痛不是穷，而是亏欠",
     "reason": "梁晓声写周家三兄妹，不是写一个家庭的热闹，而是写普通人怎样在时代、体面和亲情里互相牵扯。适合在觉得家人难懂、自己也很累的时候看。",
     "date": "2026-09-10",
-    "status": "已发布",
+    "status": "已公开",
     "scheduled_at": null,
     "type": "deep_review",
     "visual_template": "dark",
@@ -3486,7 +3514,11 @@
       "兄妹越长大，越难说真话",
       "命运推着人往前认账",
       "好日子从来不是白来的"
-    ]
+    ],
+    "note_id": "6aa24934000000002902de62",
+    "platform_checked_at": "2026-12-07T14:55:05.119000+08:00",
+    "note_url": "https://www.xiaohongshu.com/explore/6aa24934000000002902de62",
+    "published_at": "2026-09-10T06:08:37.000Z"
   },
   {
     "book_name": "焦虑的人",
@@ -3494,7 +3526,7 @@
     "title": "一场看房逼出成年崩溃",
     "reason": "巴克曼把一次看房意外写成成年人的集体失控：银行劫匪、人质、警察各有自己的裂缝。适合在压力很满、又不好意思承认崩溃时收藏。",
     "date": "2026-09-11",
-    "status": "已发布",
+    "status": "已公开",
     "scheduled_at": null,
     "type": "deep_review",
     "visual_template": "white",
@@ -3509,7 +3541,11 @@
       "焦虑不会说话只会乱撞",
       "善意常从荒唐处开始",
       "别人正常也许只是硬撑"
-    ]
+    ],
+    "note_id": "6aa3a506000000002601606e",
+    "platform_checked_at": "2026-12-07T14:55:05.119000+08:00",
+    "note_url": "https://www.xiaohongshu.com/explore/6aa3a506000000002601606e",
+    "published_at": "2026-09-11T07:10:21.000Z"
   },
   {
     "book_name": "理智与情感",
@@ -3534,7 +3570,7 @@
       "好的爱情不是赢过别人，是看懂彼此"
     ],
     "note_id": "6aa76892000000001001ee4c",
-    "platform_checked_at": "2026-12-03T16:59:10.551000+08:00",
+    "platform_checked_at": "2026-12-07T14:55:05.119000+08:00",
     "note_url": "https://www.xiaohongshu.com/explore/6aa76892000000001001ee4c",
     "published_at": "2026-09-14T14:00:16.000Z"
   },
@@ -3561,7 +3597,7 @@
       "悲剧不是从不相爱开始，而是从不再相信开始"
     ],
     "note_id": "6aaa5cc40000000027009891",
-    "platform_checked_at": "2026-12-03T16:59:10.551000+08:00",
+    "platform_checked_at": "2026-12-07T14:55:05.119000+08:00",
     "note_url": "https://www.xiaohongshu.com/explore/6aaa5cc40000000027009891",
     "published_at": "2026-09-16T14:00:11.000Z"
   },
@@ -3588,7 +3624,7 @@
       "家不是避难所，家人如何选择才是答案"
     ],
     "note_id": "6aaa6e8a0000000028003a94",
-    "platform_checked_at": "2026-12-03T16:59:10.551000+08:00",
+    "platform_checked_at": "2026-12-07T14:55:05.119000+08:00",
     "note_url": "https://www.xiaohongshu.com/explore/6aaa6e8a0000000028003a94",
     "published_at": "2026-09-17T14:00:07.000Z"
   },
@@ -3615,7 +3651,7 @@
       "悲剧最残忍的地方，是人终于明白时已经太晚"
     ],
     "note_id": "6aaf9f810000000011035f55",
-    "platform_checked_at": "2026-12-03T16:59:10.551000+08:00",
+    "platform_checked_at": "2026-12-07T14:55:05.119000+08:00",
     "note_url": "https://www.xiaohongshu.com/explore/6aaf9f810000000011035f55",
     "published_at": "2026-09-20T09:56:07.000Z"
   },
@@ -3642,7 +3678,7 @@
       "真正的成长，是承认顺从也会伤人"
     ],
     "note_id": "6abb2ea3000000001c01c232",
-    "platform_checked_at": "2026-12-03T16:59:10.551000+08:00",
+    "platform_checked_at": "2026-12-07T14:55:05.119000+08:00",
     "note_url": "https://www.xiaohongshu.com/explore/6abb2ea3000000001c01c232",
     "published_at": "2026-09-29T14:00:14.000Z"
   },
@@ -3668,7 +3704,7 @@
       "我是坚信岁月有温度的。"
     ],
     "note_id": "6ac77188000000001b02ef6d",
-    "platform_checked_at": "2026-12-03T16:59:10.551000+08:00",
+    "platform_checked_at": "2026-12-07T14:55:05.119000+08:00",
     "note_url": "https://www.xiaohongshu.com/explore/6ac77188000000001b02ef6d",
     "published_at": "2026-10-08T10:34:35.000Z"
   },
@@ -3694,7 +3730,7 @@
       "人生或许就是一具皮囊打包携带着一颗心的羁旅。"
     ],
     "note_id": "6ac8b6a1000000000b00729b",
-    "platform_checked_at": "2026-12-03T16:59:10.551000+08:00",
+    "platform_checked_at": "2026-12-07T14:55:05.119000+08:00",
     "note_url": "https://www.xiaohongshu.com/explore/6ac8b6a1000000000b00729b",
     "published_at": "2026-10-09T14:00:15.000Z"
   },
@@ -3720,7 +3756,7 @@
       "一个人应该有理想，甚至应该有幻想。"
     ],
     "note_id": "6ad201b2000000000b005937",
-    "platform_checked_at": "2026-12-03T16:59:10.551000+08:00",
+    "platform_checked_at": "2026-12-07T14:55:05.119000+08:00",
     "note_url": "https://www.xiaohongshu.com/explore/6ad201b2000000000b005937",
     "published_at": "2026-10-16T14:00:16.000Z"
   },
@@ -3746,7 +3782,7 @@
       "台北的冬夜愈来愈深了，窗外的冷雨，却仍旧绵绵不绝地下着。"
     ],
     "note_id": "6ad889fc000000002c01d7d7",
-    "platform_checked_at": "2026-12-03T16:59:10.551000+08:00",
+    "platform_checked_at": "2026-12-07T14:55:05.119000+08:00",
     "note_url": "https://www.xiaohongshu.com/explore/6ad889fc000000002c01d7d7",
     "published_at": "2026-10-21T14:00:16.000Z"
   },
@@ -3772,7 +3808,7 @@
       "芦花才吐新穗。"
     ],
     "note_id": "6ae1b280000000002a01c27b",
-    "platform_checked_at": "2026-12-03T16:59:10.551000+08:00",
+    "platform_checked_at": "2026-12-07T14:55:05.119000+08:00",
     "note_url": "https://www.xiaohongshu.com/explore/6ae1b280000000002a01c27b",
     "published_at": "2026-10-28T14:00:20.000Z"
   },
@@ -3798,7 +3834,7 @@
       "春天的天空总是斑斓又清澈。"
     ],
     "note_id": "6afe61da000000002a02b587",
-    "platform_checked_at": "2026-12-03T16:59:10.551000+08:00",
+    "platform_checked_at": "2026-12-07T14:55:05.119000+08:00",
     "note_url": "https://www.xiaohongshu.com/explore/6afe61da000000002a02b587",
     "published_at": "2026-11-19T14:00:18.000Z"
   },
@@ -3824,7 +3860,7 @@
       "得让我付我的住宿费！"
     ],
     "note_id": "6b065405000000002a029794",
-    "platform_checked_at": "2026-12-03T16:59:10.551000+08:00",
+    "platform_checked_at": "2026-12-07T14:55:05.119000+08:00",
     "note_url": "https://www.xiaohongshu.com/explore/6b065405000000002a029794",
     "published_at": "2026-11-25T14:00:11.000Z"
   },
@@ -3850,7 +3886,7 @@
       "但一天一天，无非是死的寂静。"
     ],
     "note_id": "6b0d5225000000002a02f07b",
-    "platform_checked_at": "2026-12-03T16:59:10.551000+08:00",
+    "platform_checked_at": "2026-12-07T14:55:05.119000+08:00",
     "note_url": "https://www.xiaohongshu.com/explore/6b0d5225000000002a02f07b",
     "published_at": "2026-11-30T10:39:18.000Z"
   },
@@ -3876,7 +3912,7 @@
       "这时城里的街巷，又装满了春天。"
     ],
     "note_id": "6b0e300d000000002803e053",
-    "platform_checked_at": "2026-12-03T16:59:10.551000+08:00",
+    "platform_checked_at": "2026-12-07T14:55:05.119000+08:00",
     "note_url": "https://www.xiaohongshu.com/explore/6b0e300d000000002803e053",
     "published_at": "2026-12-01T14:00:06.000Z"
   },
@@ -3902,8 +3938,72 @@
       "所以，现在我要离开你。"
     ],
     "note_id": "6b0fc9eb000000002803be71",
-    "platform_checked_at": "2026-12-03T16:59:10.551000+08:00",
+    "platform_checked_at": "2026-12-07T14:55:05.119000+08:00",
     "note_url": "https://www.xiaohongshu.com/explore/6b0fc9eb000000002803be71",
     "published_at": "2026-12-02T14:00:08.000Z"
+  },
+  {
+    "theme": "母亲·生活里的艺术家",
+    "title": "母亲·生活里的艺术家",
+    "quotes": [
+      {
+        "book": "我们八月见",
+        "author": "加西亚·马尔克斯",
+        "quote": "人总是在接近幸福时倍感幸福，在幸福进行时却患得患失"
+      },
+      {
+        "book": "湘行散记",
+        "author": "沈从文",
+        "quote": "我行过许多地方的桥，看过许多次数的云，喝过许多种类的酒，却只爱过一个正当最好年龄的人"
+      },
+      {
+        "book": "次第花开",
+        "author": "希阿荣博堪布",
+        "quote": "问题如果有办法解决，就不必担心；如果没有办法解决，担心也没有用"
+      },
+      {
+        "book": "妈妈，我好想念你",
+        "author": "佚名",
+        "quote": "妈妈两个字，只是叫一叫，也觉得喉间哽咽"
+      },
+      {
+        "book": "张医生与王医生",
+        "author": "双雪涛",
+        "quote": "我们拼尽全力，不过是想过上普通人的生活"
+      }
+    ],
+    "date": "2026-12-04",
+    "status": "已公开",
+    "scheduled_at": "2026-12-04T21:00:00+08:00",
+    "type": "thematic_series",
+    "visual_template": "warm",
+    "note_id": "6b129391000000000401b915",
+    "platform_checked_at": "2026-12-07T14:55:05.119000+08:00",
+    "note_url": "https://www.xiaohongshu.com/explore/6b129391000000000401b915",
+    "published_at": "2026-12-04T13:00:15.000Z"
+  },
+  {
+    "book_name": "儒林外史",
+    "author": "吴敬梓",
+    "title": "盐商骗她做妾，她逃到南京卖诗",
+    "date": "2026-12-07",
+    "status": "审核中",
+    "scheduled_at": "2026-12-07T14:00:00.000Z",
+    "type": "deep_review",
+    "visual_template": "warm",
+    "visual_layout": "chapter",
+    "content_structure": "quotes_first",
+    "quotes": [
+      "女儿，你也须自己主张。",
+      "把我悄悄的抬了来，当做娶妾的一般光景。",
+      "我若回常州父母家去，恐惹故乡人家耻笑。",
+      "何不到南京去卖诗过日子？",
+      "毗陵女士沈琼枝，精工顾绣，写扇作诗。",
+      "不是把我当作倚门之娼，就是疑我为江湖之盗。",
+      "请随意命一个题，原可以求教的。"
+    ],
+    "note_id": "6b165ca200000000040196f1",
+    "platform_checked_at": "2026-12-07T15:13:54.852000+08:00",
+    "note_url": "https://www.xiaohongshu.com/explore/6b165ca200000000040196f1"
   }
 ]
