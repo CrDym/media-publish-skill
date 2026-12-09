@@ -56,12 +56,15 @@ node scripts/capture_creator.mjs --out ../xhs_output/reviews
 uv run python scripts/update_scheduled_status.py --snapshot <采集目录>/creator.json --title '确认后的标题'
 uv run python scripts/update_scheduled_status.py --snapshot <采集目录>/creator.json --episodes ../video-studio/episodes --dry-run
 uv run python scripts/update_scheduled_status.py --snapshot <采集目录>/creator.json --episodes ../video-studio/episodes
-uv run python scripts/review_48h.py --manifest <采集目录>/publications.json --metrics <采集目录>/metrics.json --records ../xhs_output/reviews/review_history.json
 ```
 
 状态以创作者后台回填，图文写入发布台账，视频写入单集 `publish/platform.json`。查询结果为空时，扩大采集页数或到后台复核该笔记。台账 `.bak` 保留上一个有效版本，写入相关测试使用临时目录。
 
-复盘按笔记 ID 关联发布和采集记录。采集命令会尝试读取发布后 48–54 小时内的笔记指标，报告选择最接近 48 小时的观测。图文比较曝光、封面点击率、收藏数。视频比较 2 秒退出率、平均观看时长、完播率。平台未提供的字段显示为缺失。采集由上述命令触发，日常需在观察窗口内运行。
+需要做 48 小时复盘时，在发布后 48–54 小时运行采集，再用快照目录中的发布清单和指标生成报告。报告按笔记 ID 匹配最接近 48 小时的观测。图文看曝光、封面点击率和收藏数，视频看 2 秒退出率、平均观看时长和完播率。平台未提供的字段显示为缺失。
+
+```sh
+uv run python scripts/review_48h.py --manifest <采集目录>/publications.json --metrics <采集目录>/metrics.json --records ../xhs_output/reviews/review_history.json
+```
 
 ## Git
 

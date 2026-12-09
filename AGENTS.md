@@ -30,8 +30,8 @@
 
 | 脚本 | 用途 | 命令示例 |
 |---|---|---|
-| `publish_deep_review.py` | 深度解读 | `uv run python scripts/publish_deep_review.py ... --quotes "金句1\|\|金句2"` |
-| `publish_thematic_series.py` | 主题系列 | `uv run python scripts/publish_thematic_series.py "主题" --quotes "书:作者:金句"` |
+| `publish_deep_review.py` | 深度解读 | `uv run python scripts/publish_deep_review.py "书名" "作者" "标题" --quotes "金句1\|\|金句2" --prepare ../xhs_output/drafts/当前书单` |
+| `publish_thematic_series.py` | 主题系列 | `uv run python scripts/publish_thematic_series.py "主题" --quotes "书:作者:金句" --prepare ../xhs_output/drafts/当前主题` |
 
 1. 用 `uv run python scripts/cli.py check-login` 检查登录。
 2. 采集创作者后台状态，并用 `uv run python scripts/update_scheduled_status.py --snapshot <采集目录>/creator.json` 回填。
