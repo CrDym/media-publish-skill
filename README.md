@@ -9,7 +9,7 @@ xhs_publish/
 │   ├── publish.md         头条后台发布流程
 │   ├── image-engine/      代码渲染的模板化配图引擎
 │   └── output/            文章交付物（产物，不进 git）
-├── xiaohongshu-skills/    小红书图文生成、发布和浏览器扩展（独立 Git 仓库）
+├── xiaohongshu-skills/    小红书图文生成、发布和浏览器扩展
 ├── video-studio/          小红书视频制作、预览和发布
 │   ├── episodes/          按期保存成片、封面和发布记录（产物，不进 git）
 │   ├── series/            栏目模板
@@ -42,7 +42,7 @@ xhs_publish/
 
 ## 发布确认、状态核对与 48 小时复盘
 
-从 `xiaohongshu-skills/` 执行下列命令。图文用书单脚本的 `--prepare <目录>` 生成预览和提交文件。视频使用单集目录里的成片、封面和发布文案。备齐素材后，将标题、正文、话题、图片顺序或视频、封面及发布时间交给用户一次确认。内部期数放在单集目录与归档记录里。用 `publish_draft.py approve` 保存确认稿，用 `verify` 核对当前文件。
+从 `xiaohongshu-skills/` 执行下列命令。图文用书单脚本的 `--prepare <目录>` 生成预览和提交文件。视频使用单集目录里的成片、封面和发布文案。备齐素材后，和用户一起确认标题、正文、话题、图片顺序或视频、封面、可见范围、发布时间和内容类型声明。内部期数放在单集目录与归档记录里。用 `publish_draft.py approve` 保存确认稿，用 `verify` 核对当前文件。确认稿选择「笔记含AI合成内容」时，在 `approve` 命令中加 `--ai-declaration`。
 
 ```sh
 uv run python scripts/publish_draft.py approve --help
@@ -68,4 +68,4 @@ uv run python scripts/review_48h.py --manifest <采集目录>/publications.json 
 
 ## Git
 
-主仓库 `git@github.com:CrDym/media-publish-skill.git`（分支 `main`）管理代码与台账，产物（视频、图片、草稿）和 `xiaohongshu-skills` 独立子仓库不进主仓库。
+主仓库 `git@github.com:CrDym/media-publish-skill.git`（分支 `main`）管理代码与台账，包括 `xiaohongshu-skills/`。视频、图片、草稿、依赖与本地工具配置由 Git 忽略。小红书工具源自 `autoclaw-cc/xiaohongshu-skills`，署名和许可证见 [MIT LICENSE](xiaohongshu-skills/LICENSE)。

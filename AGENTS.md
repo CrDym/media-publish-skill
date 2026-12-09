@@ -47,4 +47,4 @@
 
 ## Git 规范
 
-主仓库 `git@github.com:CrDym/media-publish-skill.git`（分支 `main`）。代码与台账进主仓库；产物（视频、图片、草稿）、依赖、本地工具配置、`xiaohongshu-skills` 独立子仓库不进。`xiaohongshu-skills/` 使用独立的 Git 仓库。
+主仓库 `git@github.com:CrDym/media-publish-skill.git`（分支 `main`）统一管理代码和台账，`xiaohongshu-skills/` 的改动在主仓库开分支并通过 PR 合入。视频、图片、草稿、依赖和本地工具配置留在工作区，由 Git 忽略。
