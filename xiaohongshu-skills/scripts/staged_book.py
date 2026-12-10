@@ -155,15 +155,6 @@ def prepare_book_draft(
     )
 
 
-def load_prepared_meta(dest_dir: Path | str) -> dict:
-    """读取 prepare 目录中的 meta.json。"""
-    meta_path = Path(dest_dir).expanduser() / "meta.json"
-    if not meta_path.exists():
-        raise FileNotFoundError(f"meta.json 不存在: {meta_path}")
-    with meta_path.open(encoding="utf-8") as fp:
-        return json.load(fp)
-
-
 def load_meta_from_sidecar(draft_sidecar: Path | str) -> dict | None:
     """从 sidecar 推导并读取对应的 meta.json。
 
@@ -579,7 +570,6 @@ __all__ = [
     "finish_receipt",
     "load_approved_payload",
     "load_meta_from_sidecar",
-    "load_prepared_meta",
     "prepare_book_draft",
     "run_approved_submit",
     "verify_before_submit",

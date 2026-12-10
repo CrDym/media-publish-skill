@@ -110,16 +110,6 @@ def test_prepare_writes_meta_json_with_metadata_and_local_date(tmp_path: Path) -
     assert "prepared_at" in meta
 
 
-def test_load_prepared_meta_reads_meta(tmp_path: Path) -> None:
-    imgs = _make_images(tmp_path, 1)
-    prep = sb.prepare_book_draft(
-        tmp_path / "prep", title="T", content="C", tags=["读书"], image_paths=imgs,
-        meta={"theme": "孤独"},
-    )
-    meta = sb.load_prepared_meta(prep.dest_dir)
-    assert meta["theme"] == "孤独"
-
-
 def test_load_meta_from_sidecar_derives_prepare_dir(tmp_path: Path) -> None:
     import publish_draft as pd
 
