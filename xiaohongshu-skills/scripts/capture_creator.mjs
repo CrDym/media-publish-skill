@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import {spawnSync} from 'node:child_process';
-import {mkdirSync, writeFileSync} from 'node:fs';
+import {mkdirSync, writeFileSync, readdirSync, existsSync, rmSync} from 'node:fs';
 import path from 'node:path';
 import {parseArgs} from 'node:util';
 
@@ -8,13 +8,19 @@ const {values} = parseArgs({options: {
   out: {type: 'string'}, pages: {type: 'string', default: '3'},
   'note-id': {type: 'string', multiple: true, default: []},
   space: {type: 'string'},
+  keep: {type: 'string', default: '5'},
 }});
 const pages = Number(values.pages);
 const space = values.space === undefined ? null : Number(values.space);
+const keep = Number(values.keep);
+// ISO-timestamp 风格的快照目录名（saved.observed_at 将 ':' 替换为 '-'），
+// 形如 2026-12-09T12-34-56.789Z；与命名式目录（如 2026-12-09-today-publish）区分。
+const ISO_DIR = /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}\.\d{3}Z$/;
 if (!values.out || !Number.isInteger(pages) || pages < 1 || pages > 30 ||
     (space !== null && (!Number.isInteger(space) || space < 1)) ||
+    !Number.isInteger(keep) || keep < 1 || keep > 50 ||
     values['note-id'].some(id => !/^[0-9a-f]{24}$/.test(id))) {
-  console.error('用法：node scripts/capture_creator.mjs --out <目录> [--pages 3] [--note-id <笔记ID>] [--space <现有空间ID>]');
+  console.error('用法：node scripts/capture_creator.mjs --out <目录> [--pages 3] [--note-id <笔记ID>] [--space <现有空间ID>] [--keep 5]');
   process.exit(2);
 }
 
@@ -156,6 +162,30 @@ for (const [filename, payload] of Object.entries({
 })) {
   writeFileSync(path.join(dir, filename), JSON.stringify(payload, null, 2) + '\n', {flag: 'wx'});
 }
+// ── 旧快照目录清理（--keep） ───────────────────────────────────────────
+// 仅删除 resolved out 下匹配 ISO-timestamp 命名（YYYY-MM-DDTHH-MM-SS.mmmZ）
+// 的兄弟目录中"最新 keep 之外"的旧目录。跳过含 review-48h.md 的目录、
+// 跳过非 ISO 命名目录（如 2026-12-09-today-publish）。绝不删除刚写入的目录。
+const outRoot = path.resolve(values.out);
+const justWritten = path.resolve(dir);
+let pruned = 0;
+try {
+  const siblings = readdirSync(outRoot, {withFileTypes: true})
+    .filter(entry => entry.isDirectory() && ISO_DIR.test(entry.name))
+    .map(entry => path.join(outRoot, entry.name))
+    .filter(candidate => path.resolve(candidate) !== justWritten);
+  // 新→旧排序（目录名即降序 ISO 时间戳）
+  siblings.sort((a, b) => b.localeCompare(a));
+  for (const candidate of siblings.slice(keep - 1)) {
+    // 含 review-48h.md 的目录一律保留，跳过
+    if (existsSync(path.join(candidate, 'review-48h.md'))) continue;
+    rmSync(candidate, {recursive: true, force: true});
+    pruned += 1;
+  }
+} catch (pruneError) {
+  process.stderr.write(`快照清理失败（不影响本次采集）: ${pruneError}\n`);
+}
+if (pruned > 0) console.log(`XHS_CAPTURE_PRUNED ${pruned}`);
 const cleanup = runEgo(`const task = await taskSpace(${spaceId});\nawait task.finish({keep: []});`);
 if (cleanup.stderr) process.stderr.write(cleanup.stderr);
 console.log(JSON.stringify({directory: dir, pages_captured: saved.pages_captured,

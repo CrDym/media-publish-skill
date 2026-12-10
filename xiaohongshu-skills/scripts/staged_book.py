@@ -435,6 +435,42 @@ class _Suppress:
         return True
 
 
+def clean_approved_media(
+    approved_payload: dict,
+    receipt: SubmitReceipt,
+) -> int:
+    """在提交收据 ``status == "succeeded"`` 后删除审批载荷记录的媒体文件。
+
+    语义（保守、仅终态成功才删）：
+
+    - 仅当 ``receipt.status == "succeeded"`` 时执行删除；其它状态一律不动。
+    - 只删 ``approved_payload["media"]`` 中 ``path`` 字段列出的**文件**，
+      用 ``Path(...).unlink(missing_ok=True)``；绝不删目录、绝不递归。
+    - 不碰 title/content/tags/meta.json/approved.json/*.receipt.json。
+    - 若 ``path`` 解析后是目录或不存在对应文件，跳过（不报错）。
+
+    返回实际删除的文件数。调用方负责仅在非 ``--prepare`` 模式下调用。
+    """
+    if receipt.status != "succeeded":
+        return 0
+
+    removed = 0
+    for entry in approved_payload.get("media", []) or []:
+        raw = entry.get("path") if isinstance(entry, dict) else None
+        if not raw:
+            continue
+        p = Path(raw).expanduser()
+        # 只删普通文件；目录、符号链接、不存在的一律跳过，绝不递归删除。
+        if not p.is_file():
+            continue
+        try:
+            p.unlink(missing_ok=True)
+        except OSError:
+            continue
+        removed += 1
+    return removed
+
+
 def run_approved_submit(
     *,
     draft_sidecar: Path | str,
@@ -567,6 +603,7 @@ __all__ = [
     "SubmitReceipt",
     "begin_receipt",
     "build_publish_command",
+    "clean_approved_media",
     "finish_receipt",
     "load_approved_payload",
     "load_meta_from_sidecar",

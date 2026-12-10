@@ -327,6 +327,15 @@ def main():
         default="",
         help="指定正文结构，不指定则按文案自动选择并避开近期重复",
     )
+    parser.add_argument(
+        "--clean-media",
+        action="store_true",
+        help=(
+            "提交成功后删除审批载荷中记录的媒体文件（01.png..NN.png 等）。"
+            "注意：删除后图片无法按原样重新生成（模板/随机版式每次不同）。"
+            "仅在 --approved-draft 提交成功时生效，与 --prepare 互斥。"
+        ),
+    )
     # ── 工作模式（互斥，必选其一） ──────────────────────────────────────
     # --prepare/--approved-draft 为 staged-book 工作流；--preview-only 为
     # 只读预览。三者互斥且必选其一：缺失或冲突均在解析阶段拒绝，早于任何
@@ -455,11 +464,18 @@ def main():
                 print(f"⚠️  本地记录写入失败（提交已完成，需人工补记）: {e}")
 
         print(json.dumps(receipt.to_dict(), ensure_ascii=False, indent=2))
+        if args.clean_media and receipt.status == "succeeded":
+            removed = staged_book.clean_approved_media(approved, receipt)
+            print(f"🧹 已清理 {removed} 个媒体文件（图片无法按原样重新生成）")
         sys.exit(0 if receipt.status == "succeeded" else 2)
 
     # ── staged-book: --prepare 仅准备物料 ──────────────────────────────
     if args.prepare:
         import staged_book
+
+        if args.clean_media:
+            print("❌ --clean-media 不能与 --prepare 同时使用")
+            sys.exit(2)
 
         reason = args.reason or "用最深刻的文字触动灵魂，献给每一个在文字中寻找共鸣的人。"
         question = args.question or "哪一句话最打动你？"
@@ -478,55 +494,84 @@ def main():
         prepare_dir = Path(args.prepare).expanduser()
         prepare_dir.mkdir(parents=True, exist_ok=True)
 
-        # 用现有生成函数产出确切图片（有序）
-        image_paths: list[str] = []
-        main_path = os.path.join(str(prepare_dir), "main.png")
-        make_main_card(
-            main_path,
-            args.title,
-            args.book_name,
-            args.author,
-            template=selected_template,
-            layout=selected_layout,
+        # 卡片先渲染到 prepare_dir 内的临时子目录，再由 prepare_book_draft
+        # 复制为 01.png..NN.png；避免在 prepare_dir 留下 main.png/quote_*.png/
+        # question.png 等重复文件名。渲染完成后删除该子目录（finally）。
+        import shutil
+        import tempfile
+
+        staging_dir = Path(
+            tempfile.mkdtemp(prefix=".render-", dir=str(prepare_dir))
         )
-        image_paths.append(main_path)
-        for i, quote in enumerate(quotes):
-            p = os.path.join(str(prepare_dir), f"quote_{i:02d}.png")
-            make_quote_card(
-                p,
+        image_paths: list[str] = []
+        try:
+            main_path = os.path.join(str(staging_dir), "main.png")
+            make_main_card(
+                main_path,
                 args.title,
                 args.book_name,
                 args.author,
-                quote,
                 template=selected_template,
                 layout=selected_layout,
-                index=i,
             )
-            image_paths.append(p)
-        q_path = os.path.join(str(prepare_dir), "question.png")
-        make_question_card(q_path, question, template=selected_template, layout=selected_layout)
-        image_paths.append(q_path)
+            image_paths.append(main_path)
+            for i, quote in enumerate(quotes):
+                p = os.path.join(str(staging_dir), f"quote_{i:02d}.png")
+                make_quote_card(
+                    p,
+                    args.title,
+                    args.book_name,
+                    args.author,
+                    quote,
+                    template=selected_template,
+                    layout=selected_layout,
+                    index=i,
+                )
+                image_paths.append(p)
+            q_path = os.path.join(str(staging_dir), "question.png")
+            make_question_card(q_path, question, template=selected_template, layout=selected_layout)
+            image_paths.append(q_path)
 
-        content = _build_content(
-            args.book_name, args.author, reason, quotes, question, final_tags, selected_structure
-        )
+            content = _build_content(
+                args.book_name,
+                args.author,
+                reason,
+                quotes,
+                question,
+                final_tags,
+                selected_structure,
+            )
 
-        prepared = staged_book.prepare_book_draft(
-            prepare_dir,
-            title=args.title,
-            content=content,
-            tags=final_tags,
-            image_paths=image_paths,
-            schedule_at=args.schedule_at or None,
-            meta={
-                "book_name": args.book_name,
-                "author": args.author,
-                "quotes": quotes,
-                "visual_template": selected_template,
-                "visual_layout": selected_layout,
-                "content_structure": selected_structure,
-            },
-        )
+            prepared = staged_book.prepare_book_draft(
+                prepare_dir,
+                title=args.title,
+                content=content,
+                tags=final_tags,
+                image_paths=image_paths,
+                schedule_at=args.schedule_at or None,
+                meta={
+                    "book_name": args.book_name,
+                    "author": args.author,
+                    "quotes": quotes,
+                    "visual_template": selected_template,
+                    "visual_layout": selected_layout,
+                    "content_structure": selected_structure,
+                },
+            )
+        finally:
+            # 只删除渲染临时子目录，绝不删 prepare_dir 本身。
+            # 校验：staging_dir 必须是 prepare_dir 的真子目录。
+            try:
+                _is_sub = (
+                    staging_dir.resolve().is_relative_to(prepare_dir.resolve())
+                    and staging_dir.resolve() != prepare_dir.resolve()
+                )
+            except AttributeError:  # py<3.9 fallback（不应触发）
+                _is_sub = str(staging_dir.resolve()).startswith(
+                    str(prepare_dir.resolve())
+                ) and staging_dir.resolve() != prepare_dir.resolve()
+            if _is_sub and staging_dir.exists():
+                shutil.rmtree(staging_dir, ignore_errors=True)
         print(json.dumps(prepared.to_dict(), ensure_ascii=False, indent=2))
         print(
             "\n下一步：publish_draft.py approve"
