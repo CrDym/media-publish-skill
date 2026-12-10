@@ -98,6 +98,15 @@ def main():
         default="",
         help="指定视觉配色，不指定则随机",
     )
+    parser.add_argument(
+        "--clean-media",
+        action="store_true",
+        help=(
+            "提交成功后删除审批载荷中记录的媒体文件（01.png..NN.png 等）。"
+            "注意：删除后图片无法按原样重新生成（模板/随机配色每次不同）。"
+            "仅在 --approved-draft 提交成功时生效，与 --prepare 互斥。"
+        ),
+    )
 
     # ── 工作模式（互斥，必选其一） ──────────────────────────────────────
     # --prepare/--approved-draft 为 staged-book 工作流。两者互斥且必选其一：
@@ -212,6 +221,9 @@ def main():
                 print(f"⚠️  本地记录写入失败（提交已完成，需人工补记）: {e}")
 
         print(json.dumps(receipt.to_dict(), ensure_ascii=False, indent=2))
+        if args.clean_media and receipt.status == "succeeded":
+            removed = staged_book.clean_approved_media(approved, receipt)
+            print(f"🧹 已清理 {removed} 个媒体文件（图片无法按原样重新生成）")
         sys.exit(0 if receipt.status == "succeeded" else 2)
 
     # ── staged-book: --prepare 仅准备物料 ──────────────────────────────
@@ -220,6 +232,10 @@ def main():
         from pathlib import Path
 
         import staged_book
+
+        if args.clean_media:
+            print("❌ --clean-media 不能与 --prepare 同时使用")
+            sys.exit(2)
 
         question = args.question or "你读过其中哪本书？哪一句最戳你？"
         final_tags = tags or ["#读书", "#每日书摘", f"#{args.theme}"]
@@ -232,38 +248,61 @@ def main():
         prepare_dir = Path(args.prepare).expanduser()
         prepare_dir.mkdir(parents=True, exist_ok=True)
 
+        # 卡片先渲染到 prepare_dir 内的临时子目录，再由 prepare_book_draft
+        # 复制为 01.png..NN.png；避免在 prepare_dir 留下 main.png/quote_*.png/
+        # question.png 等重复文件名。渲染完成后删除该子目录（finally）。
+        import shutil
+        import tempfile
+
+        staging_dir = Path(
+            tempfile.mkdtemp(prefix=".render-", dir=str(prepare_dir))
+        )
         image_paths: list[str] = []
-        main_path = os.path.join(str(prepare_dir), "main.png")
-        make_theme_main_card(
-            main_path, args.theme, _theme_tagline(args.theme), template=selected_template
-        )
-        image_paths.append(main_path)
-        for i, (book, author, quote) in enumerate(quotes):
-            p = os.path.join(str(prepare_dir), f"quote_{i:02d}.png")
-            make_quote_card(p, args.theme, book, author, quote, template=selected_template)
-            image_paths.append(p)
-        q_path = os.path.join(str(prepare_dir), "question.png")
-        make_question_card(q_path, question, template=selected_template)
-        image_paths.append(q_path)
+        try:
+            main_path = os.path.join(str(staging_dir), "main.png")
+            make_theme_main_card(
+                main_path, args.theme, _theme_tagline(args.theme), template=selected_template
+            )
+            image_paths.append(main_path)
+            for i, (book, author, quote) in enumerate(quotes):
+                p = os.path.join(str(staging_dir), f"quote_{i:02d}.png")
+                make_quote_card(p, args.theme, book, author, quote, template=selected_template)
+                image_paths.append(p)
+            q_path = os.path.join(str(staging_dir), "question.png")
+            make_question_card(q_path, question, template=selected_template)
+            image_paths.append(q_path)
 
-        quotes_text = ""
-        for book, author, quote in quotes:
-            quotes_text += f"📖《{book}》- {author}\n🌿 {quote}\n\n"
-        content = f'{args.theme}\n\n{quotes_text}\n💬"{question}"\n\n{" ".join(final_tags)}'
+            quotes_text = ""
+            for book, author, quote in quotes:
+                quotes_text += f"📖《{book}》- {author}\n🌿 {quote}\n\n"
+            content = f'{args.theme}\n\n{quotes_text}\n💬"{question}"\n\n{" ".join(final_tags)}'
 
-        prepared = staged_book.prepare_book_draft(
-            prepare_dir,
-            title=args.theme,
-            content=content,
-            tags=final_tags,
-            image_paths=image_paths,
-            schedule_at=args.schedule_at or None,
-            meta={
-                "theme": args.theme,
-                "quotes": [{"book": b, "author": a, "quote": q} for b, a, q in quotes],
-                "visual_template": selected_template,
-            },
-        )
+            prepared = staged_book.prepare_book_draft(
+                prepare_dir,
+                title=args.theme,
+                content=content,
+                tags=final_tags,
+                image_paths=image_paths,
+                schedule_at=args.schedule_at or None,
+                meta={
+                    "theme": args.theme,
+                    "quotes": [{"book": b, "author": a, "quote": q} for b, a, q in quotes],
+                    "visual_template": selected_template,
+                },
+            )
+        finally:
+            # 只删除渲染临时子目录，绝不删 prepare_dir 本身。
+            try:
+                _is_sub = (
+                    staging_dir.resolve().is_relative_to(prepare_dir.resolve())
+                    and staging_dir.resolve() != prepare_dir.resolve()
+                )
+            except AttributeError:  # py<3.9 fallback（不应触发）
+                _is_sub = str(staging_dir.resolve()).startswith(
+                    str(prepare_dir.resolve())
+                ) and staging_dir.resolve() != prepare_dir.resolve()
+            if _is_sub and staging_dir.exists():
+                shutil.rmtree(staging_dir, ignore_errors=True)
         print(json.dumps(prepared.to_dict(), ensure_ascii=False, indent=2))
         print(
             "\n下一步：publish_draft.py approve"

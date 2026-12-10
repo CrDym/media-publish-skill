@@ -51,6 +51,8 @@ uv run python scripts/publish_draft.py verify --draft <确认稿.json>
 
 图文用原书单脚本的 `--approved-draft <确认稿.json>` 提交。视频通过 `ego-browser` 按 `verify` 输出填写表单，核对画面和设置后，在点击发布前运行 `uv run python scripts/staged_book.py --begin <确认稿.json>` 登记提交。表单确认稿有变化时重新确认。提交超时就按笔记 ID 或完整标题核对后台记录，核实结果后再处理。同一份确认稿已有提交记录时，脚本会拒绝再次提交。
 
+提交成功后如果不再需要图片，可在 `--approved-draft` 命令后加 `--clean-media`。脚本只在收据为成功状态时删除确认稿列出的图片，保留文案、确认稿和回执；图片删掉后无法按原样重新生成。采集快照默认只保留最近 5 份，可用 `--keep` 调整，含 48 小时复盘的目录不会被清理。
+
 ```sh
 node scripts/capture_creator.mjs --out ../xhs_output/reviews
 uv run python scripts/update_scheduled_status.py --snapshot <采集目录>/creator.json --title '确认后的标题'

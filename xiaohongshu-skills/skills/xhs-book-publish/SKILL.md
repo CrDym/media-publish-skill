@@ -185,6 +185,8 @@ cat ../xhs_output/records/published_books.json | jq '.[].book_name'
 
 确认稿选择「笔记含AI合成内容」时，在 `approve` 命令中传 `--ai-declaration`。提交会按确认稿设置声明。
 
+`--prepare` 只在目录里留下 `01.png` 起的编号图片和文案文件，不会保留无编号的卡片副本。提交成功后若不需要图片，在 `--approved-draft` 命令后加 `--clean-media`，脚本会删除确认稿列出的媒体，保留 `title.txt`、`content.txt`、`tags.txt`、`meta.json`、确认稿和回执。图片无法按原样重新生成。
+
 - **模式1（深度解读）**：
 ```bash
 uv run python scripts/publish_deep_review.py \
@@ -515,7 +517,7 @@ cat ../xhs_output/records/published_books.json | jq '.[] | select(.status == "�
 ### 更新平台发布状态
 
 ```bash
-node scripts/capture_creator.mjs --out ../xhs_output/reviews
+node scripts/capture_creator.mjs --out ../xhs_output/reviews   # 默认保留最近 5 份，可用 --keep 调整
 uv run python scripts/update_scheduled_status.py --snapshot <采集目录>/creator.json --dry-run
 uv run python scripts/update_scheduled_status.py --snapshot <采集目录>/creator.json
 ```

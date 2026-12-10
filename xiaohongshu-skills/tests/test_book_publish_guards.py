@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -18,6 +19,7 @@ from publish_deep_review import (
     validate_deep_review_input,
 )
 from publish_thematic_series import is_theme_published, validate_thematic_input
+from staged_book import SubmitReceipt, clean_approved_media
 from xhs.errors import CDPError
 from xhs.publish import _navigate_to_publish_page
 
@@ -357,3 +359,262 @@ def test_publish_navigation_skips_reload_when_already_on_publish_page() -> None:
 
     assert not any(call.startswith("navigate:") for call in page.calls)
     assert not any(call.startswith("wait_for_load:") for call in page.calls)
+
+
+# ─── --prepare 不留重复图片（STEP 1） ────────────────────────────────────────
+
+
+def test_deep_review_prepare_leaves_only_numbered_media(tmp_path: Path) -> None:
+    """--prepare 后目录只含 01.png..NN.png + 文本/json，无 main.png/quote_*.png/question.png 残留。
+
+    通过 subprocess 运行真实脚本，但所有外部路径（输出目录/已发布书单）隔离到
+    tmp_path。渲染使用真实 PIL（离线，无浏览器）。
+    """
+    import subprocess
+
+    prepare_dir = tmp_path / "prepare"
+    env = {
+        **os.environ,
+        "XHS_OUTPUT_DIR": str(tmp_path / "xhs_output"),
+        "XHS_PUBLISHED_BOOKS_FILE": str(tmp_path / "published_books.json"),
+    }
+    quotes = "||".join(f"金句{i}" for i in range(6))
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPTS_DIR / "publish_deep_review.py"),
+            "倾城之恋",
+            "张爱玲",
+            "因为懂得",
+            "--quotes",
+            quotes,
+            "--prepare",
+            str(prepare_dir),
+            "--template",
+            "warm",
+            "--layout",
+            "magazine",
+            "--content-structure",
+            "book_reason_quotes",
+        ],
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=120,
+    )
+    assert proc.returncode == 0, proc.stderr
+
+    names = set(p.name for p in prepare_dir.iterdir())
+    # 必须有编号图片（main + 6 quotes + question = 8 张 → 01..08）
+    numbered = sorted(n for n in names if n.endswith(".png") and n[:2].isdigit())
+    assert len(numbered) == 8
+    # 文本与 meta
+    assert {"title.txt", "content.txt", "tags.txt", "meta.json"} <= names
+    # 关键：不应留下原始命名
+    assert "main.png" not in names
+    assert "question.png" not in names
+    assert not any(n.startswith("quote_") for n in names)
+    # 不应留下 .render-* 临时子目录
+    leftovers = [n for n in names if n.startswith(".render-")]
+    assert leftovers == []
+    # 也不应有任何子目录
+    subdirs = [p for p in prepare_dir.iterdir() if p.is_dir()]
+    assert subdirs == []
+
+
+def test_thematic_prepare_leaves_only_numbered_media(tmp_path: Path) -> None:
+    """主题系列 --prepare 同样只留下编号图片。"""
+    import subprocess
+
+    prepare_dir = tmp_path / "prepare"
+    env = {
+        **os.environ,
+        "XHS_OUTPUT_DIR": str(tmp_path / "xhs_output"),
+        "XHS_PUBLISHED_BOOKS_FILE": str(tmp_path / "published_books.json"),
+    }
+    quotes = (
+        "百年孤独:马尔克斯:生命中所有的灿烂"
+        "||围城:钱钟书:城外的人想冲进去"
+        "||活着:余华:人是为活着本身而活着"
+    )
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPTS_DIR / "publish_thematic_series.py"),
+            "意难平",
+            "--quotes",
+            quotes,
+            "--prepare",
+            str(prepare_dir),
+            "--template",
+            "warm",
+        ],
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=120,
+    )
+    assert proc.returncode == 0, proc.stderr
+
+    names = set(p.name for p in prepare_dir.iterdir())
+    numbered = sorted(n for n in names if n.endswith(".png") and n[:2].isdigit())
+    # main + 3 quotes + question = 5 张 → 01..05
+    assert len(numbered) == 5
+    assert {"title.txt", "content.txt", "tags.txt", "meta.json"} <= names
+    assert "main.png" not in names
+    assert "question.png" not in names
+    assert not any(n.startswith("quote_") for n in names)
+    assert [n for n in names if n.startswith(".render-")] == []
+    subdirs = [p for p in prepare_dir.iterdir() if p.is_dir()]
+    assert subdirs == []
+
+
+# ─── --clean-media（STEP 2） ─────────────────────────────────────────────────
+
+
+def _fake_succeeded_receipt() -> SubmitReceipt:
+    return SubmitReceipt(
+        draft_sidecar="/tmp/draft.json",
+        receipt_path="/tmp/draft.json.receipt.json",
+        status="succeeded",
+        returncode=0,
+        stdout="",
+        stderr="",
+        begun_at="",
+        finished_at="",
+        error=None,
+    )
+
+
+def _fake_failed_receipt() -> SubmitReceipt:
+    return SubmitReceipt(
+        draft_sidecar="/tmp/draft.json",
+        receipt_path="/tmp/draft.json.receipt.json",
+        status="failed",
+        returncode=None,
+        stdout="",
+        stderr="",
+        begun_at="",
+        finished_at="",
+        error="校验失败",
+    )
+
+
+def test_clean_approved_media_deletes_only_listed_media_on_success(tmp_path: Path) -> None:
+    media_a = tmp_path / "01.png"
+    media_b = tmp_path / "02.png"
+    title_f = tmp_path / "title.txt"
+    content_f = tmp_path / "content.txt"
+    tags_f = tmp_path / "tags.txt"
+    meta_f = tmp_path / "meta.json"
+    receipt_f = tmp_path / "draft.json.receipt.json"
+    approved_f = tmp_path / "approved.json"
+    for p in (media_a, media_b, title_f, content_f, tags_f, meta_f, receipt_f, approved_f):
+        p.write_bytes(b"x")
+
+    payload = {
+        "media": [
+            {"path": str(media_a), "sha256": "h", "size": 1, "suffix": ".png"},
+            {"path": str(media_b), "sha256": "h", "size": 1, "suffix": ".png"},
+        ],
+        "title_file": str(title_f),
+        "content_file": str(content_f),
+    }
+
+    removed = clean_approved_media(payload, _fake_succeeded_receipt())
+
+    assert removed == 2
+    assert not media_a.exists()
+    assert not media_b.exists()
+    # 非媒体文件保留
+    assert title_f.exists()
+    assert content_f.exists()
+    assert tags_f.exists()
+    assert meta_f.exists()
+    assert receipt_f.exists()
+    assert approved_f.exists()
+
+
+def test_clean_approved_media_deletes_nothing_on_failure(tmp_path: Path) -> None:
+    media_a = tmp_path / "01.png"
+    media_a.write_bytes(b"x")
+    payload = {"media": [{"path": str(media_a), "sha256": "h", "size": 1, "suffix": ".png"}]}
+
+    removed = clean_approved_media(payload, _fake_failed_receipt())
+
+    assert removed == 0
+    assert media_a.exists()
+
+
+def test_clean_approved_media_skips_directories_and_missing(tmp_path: Path) -> None:
+    media_file = tmp_path / "01.png"
+    media_dir = tmp_path / "02.png"  # 名字像文件但其实是目录
+    media_file.write_bytes(b"x")
+    media_dir.mkdir()
+    payload = {
+        "media": [
+            {"path": str(media_file), "sha256": "h", "size": 1, "suffix": ".png"},
+            {"path": str(media_dir), "sha256": "h", "size": 1, "suffix": ".png"},
+            {"path": str(tmp_path / "missing.png"), "sha256": "h", "size": 1, "suffix": ".png"},
+        ]
+    }
+
+    removed = clean_approved_media(payload, _fake_succeeded_receipt())
+
+    assert removed == 1
+    assert not media_file.exists()
+    # 目录保留，绝不递归删除
+    assert media_dir.exists() and media_dir.is_dir()
+
+
+def test_clean_approved_media_missing_ok_true(tmp_path: Path) -> None:
+    """已不存在的文件以 missing_ok=True 静默跳过，不报错。"""
+    payload = {
+        "media": [
+            {"path": str(tmp_path / "gone.png"), "sha256": "h", "size": 1, "suffix": ".png"},
+        ]
+    }
+    removed = clean_approved_media(payload, _fake_succeeded_receipt())
+    assert removed == 0
+
+
+# ─── --clean-media 与 --prepare 互斥（CLI 层） ─────────────────────────────
+
+
+def test_deep_review_clean_media_rejected_with_prepare(monkeypatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(
+        sys, "argv",
+        [
+            "publish_deep_review.py",
+            "倾城之恋", "张爱玲", "标题",
+            "--quotes", "q1||q2||q3||q4||q5||q6",
+            "--prepare", str(tmp_path / "prep"),
+            "--clean-media",
+        ],
+    )
+    import publish_deep_review as pdr
+
+    with pytest.raises(SystemExit) as exc:
+        pdr.main()
+    assert exc.value.code == 2
+    # 不应创建 prepare 目录
+    assert not (tmp_path / "prep").exists()
+
+
+def test_thematic_clean_media_rejected_with_prepare(monkeypatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(
+        sys, "argv",
+        [
+            "publish_thematic_series.py",
+            "意难平",
+            "--quotes", "a:b:c||d:e:f||g:h:i",
+            "--prepare", str(tmp_path / "prep"),
+            "--clean-media",
+        ],
+    )
+    import publish_thematic_series as pts
+
+    with pytest.raises(SystemExit) as exc:
+        pts.main()
+    assert exc.value.code == 2
+    assert not (tmp_path / "prep").exists()
