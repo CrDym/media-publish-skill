@@ -26,7 +26,7 @@ uv run --locked python tools/episode.py 'episodes/第04期－我爸第一次来�
 
 3. 先抽查首帧、最长草稿、发送、蓝点和最后一句，再导出 MP4。用 `ffprobe` 核对尺寸、帧率、时长和 H.264/AAC 音轨，通过 `ffmpeg -v error -xerror -i <成片> -f null -` 完整解码。检查最终文件里的关键帧和音画同步。渲染某段卡住时，先查日志和已完成分段的帧数，确认可用后保留首尾，单独重渲卡住的区间并合成。
 4. 提供独立封面，用 `series/cover-portrait.html` 出图，不要每次手写新的 HTML。参数：`issue` 期数、`total` 总期数、`title`（用 `|` 指定断行）、`subtitle` 一行场景副标题、`object` 视觉主体、`accent` 可选强调色。
-   `object` 取标题里最具体的那个物件词（`bag` 外卖袋、`receipt` 小票、`weather` 天气卡片、`jar` 保温桶），一期一换。2026-12 复盘发现连用四期同版式把封面点击率从 7.5% 压到 4.9%（同类中位数 7.1%），所以骨架保持不变、主体必须变。
+   `object` 取标题里最具体的那个物件词（`bag` 外卖袋、`receipt` 小票、`weather` 天气卡片、`jar` 保温桶、`crock` 米缸、`diploma` 折过的奖状），一期一换。2026-12 复盘发现连用四期同版式把封面点击率从 7.5% 压到 4.9%（同类中位数 7.1%），所以骨架保持不变、主体必须变。物件不够用时再按同一套线稿规则新增，不要在单集里手写新 HTML。
    渲染：`playwright-core` 设 viewport 1080×1440、`deviceScaleFactor: 1`，等 `document.fonts.ready` 后截图。成片、`cover.png` 和回放页面都放在本集目录。
 
 ## 制作其他视频

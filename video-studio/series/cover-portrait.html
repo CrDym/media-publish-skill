@@ -204,6 +204,52 @@
           <path class="shape-stroke" d="M128 30 L128 44"/>
           <path class="shape-stroke" d="M60 110 L140 110"/>
           <path class="shape-stroke" d="M60 142 L140 142"/>
+        </svg>`,
+      crock: `
+        <svg viewBox="0 0 200 200">
+          <!-- 陶米缸：鼓腹、口沿略收、椭圆开口 -->
+          <path class="shape-fill" d="M48 64 Q30 120 54 170 Q100 178 146 170 Q170 120 152 64 Q100 49 48 64 Z"/>
+          <path class="shape-stroke" d="M48 64 Q30 120 54 170 Q100 178 146 170 Q170 120 152 64 Q100 49 48 64 Z"/>
+          <!-- 奖状：窄矩形、左上倾斜、大半截埋入缸口，只露出顶部约八分之一 -->
+          <g transform="rotate(-12 100 62)">
+            <rect class="shape-fill" x="78" y="-32" width="42" height="96" rx="3"/>
+            <rect class="shape-stroke" x="78" y="-32" width="42" height="96" rx="3" stroke-width="4"/>
+            <!-- 两道横线暗示文字排版 -->
+            <path class="shape-stroke" d="M86 -10 L112 -10" stroke-width="2.8"/>
+            <path class="shape-stroke" d="M86 6 L110 6" stroke-width="2.8"/>
+            <!-- 空心圆印章位置，收进纸面内部 -->
+            <circle class="shape-stroke" cx="108" cy="20" r="5" stroke-width="2.8"/>
+            <!-- 右上角折痕 -->
+            <path class="shape-stroke" d="M114 -32 L122 -22" stroke-width="2.8"/>
+            <path class="shape-stroke" d="M122 -32 L122 -22" stroke-width="2.8"/>
+          </g>
+          <!-- 前口沿：压在奖状前面，显出遮挡关系 -->
+          <path class="shape-stroke" d="M48 64 Q100 79 152 64" fill="none"/>
+        </svg>`,
+      diploma: `
+        <svg viewBox="0 0 200 200">
+          <!-- 折过的奖状：横向矩形，宽高比约 1:0.62，整体左上倾斜 -8° -->
+          <g transform="rotate(-8 100 100)">
+            <!-- 纸面底色：126×78 -->
+            <rect class="shape-fill" x="37" y="68" width="126" height="78" rx="3"/>
+            <rect class="shape-stroke" x="37" y="68" width="126" height="78" rx="3" stroke-width="4"/>
+
+            <!-- 右侧三分之一处一条细折痕，不穿过文字线 -->
+            <path class="shape-stroke" d="M123 68 L123 146" stroke-width="2"/>
+            <rect class="shape-fill" x="122" y="68" width="2" height="78" opacity="0.3"/>
+
+            <!-- 左侧三条更细更短的横线，暗示文字排版 -->
+            <path class="shape-stroke" d="M48 90 L84 90" stroke-width="2.2"/>
+            <path class="shape-stroke" d="M48 108 L80 108" stroke-width="2.2"/>
+            <path class="shape-stroke" d="M48 126 L76 126" stroke-width="2.2"/>
+
+            <!-- 右下角内侧空心圆印章，远离折痕和纸边 -->
+            <!-- 印章已移除：小圆圈落在折痕附近时会被读成卡片芯片 -->
+
+            <!-- 右上角轻微卷边 -->
+            <path class="shape-stroke" d="M153 68 L163 78" stroke-width="2.5"/>
+            <path class="shape-stroke" d="M163 68 L163 78" stroke-width="2.5"/>
+          </g>
         </svg>`
     };
 
