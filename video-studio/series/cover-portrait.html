@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1080, initial-scale=1">
+  <title>再问一句 封面模板</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #fbfaf8;
+      --ink: #17181a;
+      --bubble: #eef1fb;
+      --accent: #3355c0;
+      --muted: #7a7d85;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1080px;
+      height: 1440px;
+      overflow: hidden;
+      background: var(--page);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    .cover {
+      position: relative;
+      width: 1080px;
+      height: 1440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 90px 90px 96px;
+      color: var(--ink);
+    }
+
+    /* 系列角标 */
+    .badge {
+      position: absolute;
+      top: 72px;
+      left: 90px;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 16px;
+      padding: 14px 28px;
+      border-radius: 999px;
+      background: var(--bubble);
+      color: var(--accent);
+      font-size: 30px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      line-height: 1;
+    }
+    .badge .series-name { font-weight: 650; }
+    .badge .issue-count { font-weight: 500; opacity: 0.85; }
+
+    /* 视觉主体容器 */
+    .object-stage {
+      flex: 0 0 440px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      margin-top: 18px;
+    }
+    .object-stage svg {
+      width: 420px;
+      height: 420px;
+      display: block;
+    }
+    .object-stage svg .shape-fill { fill: var(--bubble); }
+    .object-stage svg .shape-stroke { fill: none; stroke: var(--accent); stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
+    .object-stage svg .shape-detail { fill: var(--accent); }
+    .object-stage svg .shape-text {
+      fill: var(--accent);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      font-weight: 600;
+    }
+
+    /* 主标题 */
+    .title-wrap {
+      width: 100%;
+      text-align: left;
+      margin-top: 4px;
+      padding: 0 38px;
+    }
+    .title {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 18px;
+      font-size: 112px;
+      font-weight: 650;
+      line-height: 1.18;
+      letter-spacing: -2px;
+      word-break: keep-all;
+      text-wrap: balance;
+      max-width: 900px;
+      padding-left: 0;
+    }
+    .title-line {
+      display: block;
+      white-space: nowrap;
+    }
+    .title-balanced {
+      display: block;
+      white-space: normal;
+      text-align: left;
+    }
+
+    /* 副标题 */
+    .subtitle {
+      align-self: flex-start;
+      margin-top: 44px;
+      max-width: 860px;
+      padding-left: 40px;
+      text-align: left;
+      font-size: 38px;
+      font-weight: 400;
+      line-height: 1.55;
+      color: var(--muted);
+      word-break: keep-all;
+    }
+
+    /* 隐藏降级提示 */
+    .fallback { display: none; }
+  </style>
+</head>
+<body>
+  <main class="cover">
+    <div class="badge">
+      <span class="series-name">再问一句</span>
+      <span class="issue-count" id="issueCount">12/100</span>
+    </div>
+
+    <div class="object-stage" id="objectStage" aria-hidden="true">
+      <!-- 默认外卖袋，JS 会根据 object 替换 -->
+      <svg viewBox="0 0 200 200" id="heroSvg">
+        <path class="shape-fill" d="M55 75 L55 160 Q55 170 65 170 L135 170 Q145 170 145 160 L145 75 Z"/>
+        <path class="shape-stroke" d="M55 75 L55 160 Q55 170 65 170 L135 170 Q145 170 145 160 L145 75 Z"/>
+        <path class="shape-stroke" d="M75 75 C75 45 90 35 100 35 C110 35 125 45 125 75"/>
+        <path class="shape-stroke" d="M85 105 L115 105"/>
+        <circle class="shape-detail" cx="100" cy="135" r="7"/>
+      </svg>
+    </div>
+
+    <div class="title-wrap">
+      <h1 class="title" id="title">我妈把外卖点到了<br>上家公司</h1>
+    </div>
+
+    <p class="subtitle" id="subtitle">她第一次点外卖，地址填的是我上家公司</p>
+  </main>
+
+  <script>
+    const SVG_ASSETS = {
+      bag: `
+        <svg viewBox="0 0 200 200">
+          <!-- 袋身：上窄下宽的牛皮纸袋轮廓 -->
+          <path class="shape-fill" d="M58 78 L142 78 L154 164 Q156 174 146 174 L54 174 Q44 174 46 164 Z"/>
+          <path class="shape-stroke" d="M58 78 L142 78 L154 164 Q156 174 146 174 L54 174 Q44 174 46 164 Z"/>
+          <!-- 顶部折边 -->
+          <path class="shape-stroke" d="M54 78 L146 78"/>
+          <path class="shape-stroke" d="M58 78 L62 64 L138 64 L142 78"/>
+          <!-- 提手 -->
+          <path class="shape-stroke" d="M74 64 C74 36 88 28 100 28 C112 28 126 36 126 64"/>
+          <!-- 右上角露出的小票 -->
+          <g transform="rotate(-18 132 86)">
+            <rect class="shape-fill" x="122" y="72" width="28" height="44" rx="3"/>
+            <rect class="shape-stroke" x="122" y="72" width="28" height="44" rx="3" stroke-width="3"/>
+            <path class="shape-stroke" d="M128 82 L146 82" stroke-width="2.5"/>
+            <path class="shape-stroke" d="M128 92 L144 92" stroke-width="2.5"/>
+            <path class="shape-stroke" d="M128 102 L142 102" stroke-width="2.5"/>
+          </g>
+        </svg>`,
+      receipt: (label) => `
+        <svg viewBox="0 0 200 200">
+          <path class="shape-fill" d="M62 22 L138 22 L138 170 Q138 178 130 174 L120 166 L110 174 L100 166 L90 174 L80 166 L70 174 L62 170 Z"/>
+          <path class="shape-stroke" d="M62 22 L138 22 L138 170 Q138 178 130 174 L120 166 L110 174 L100 166 L90 174 L80 166 L70 174 L62 170 Z"/>
+          <path class="shape-stroke" d="M80 52 L120 52"/>
+          <path class="shape-stroke" d="M80 74 L120 74"/>
+          <path class="shape-stroke" d="M80 96 L110 96"/>
+          <path class="shape-stroke" d="M80 118 L115 118"/>
+          <path class="shape-stroke" d="M80 140 L105 140"/>
+          ${label ? `<text class="shape-text" x="100" y="96" text-anchor="middle" font-size="18">${label}</text>` : ''}
+        </svg>`,
+      weather: `
+        <svg viewBox="0 0 200 200">
+          <rect class="shape-fill" x="42" y="28" width="116" height="144" rx="16"/>
+          <rect class="shape-stroke" x="42" y="28" width="116" height="144" rx="16"/>
+          <circle class="shape-detail" cx="86" cy="86" r="18"/>
+          <path class="shape-stroke" d="M86 62 L86 54 M86 110 L86 118 M62 86 L54 86 M110 86 L118 86 M68 68 L62 62 M104 68 L110 62 M68 104 L62 110 M104 104 L110 110" stroke-width="4"/>
+          <path class="shape-fill" d="M120 108 Q120 94 108 92 Q106 78 92 78 Q80 78 76 88 Q62 88 62 102 Q62 116 76 116 L108 116 Q120 116 120 108 Z"/>
+          <path class="shape-stroke" d="M120 108 Q120 94 108 92 Q106 78 92 78 Q80 78 76 88 Q62 88 62 102 Q62 116 76 116 L108 116 Q120 116 120 108 Z"/>
+          <text class="shape-text" x="100" y="150" text-anchor="middle" font-size="20">°C</text>
+        </svg>`,
+      jar: `
+        <svg viewBox="0 0 200 200">
+          <path class="shape-fill" d="M62 64 L138 64 L142 170 Q142 178 134 178 L66 178 Q58 178 58 170 Z"/>
+          <path class="shape-stroke" d="M62 64 L138 64 L142 170 Q142 178 134 178 L66 178 Q58 178 58 170 Z"/>
+          <rect class="shape-fill" x="58" y="44" width="84" height="24" rx="6"/>
+          <rect class="shape-stroke" x="58" y="44" width="84" height="24" rx="6"/>
+          <path class="shape-stroke" d="M72 30 L72 44"/>
+          <path class="shape-stroke" d="M128 30 L128 44"/>
+          <path class="shape-stroke" d="M60 110 L140 110"/>
+          <path class="shape-stroke" d="M60 142 L140 142"/>
+        </svg>`
+    };
+
+    function getParams() {
+      const p = new URLSearchParams(location.search);
+      return {
+        issue: p.get('issue') || '12',
+        total: p.get('total') || '100',
+        title: p.get('title') || '我妈把外卖点到了|上家公司',
+        subtitle: p.get('subtitle') || '她第一次点外卖，地址填的是我上家公司',
+        object: p.get('object') || 'bag',
+        objectLabel: p.get('objectLabel') || '',
+        accent: p.get('accent') || '#3355c0'
+      };
+    }
+
+    function setCSSVar(name, value) {
+      document.documentElement.style.setProperty(name, value);
+    }
+
+    function apply() {
+      const p = getParams();
+
+      // 角标
+      document.getElementById('issueCount').textContent = `${p.issue}/${p.total}`;
+
+      // 强调色
+      const accent = /^#[0-9A-Fa-f]{6}$/.test(p.accent) ? p.accent : '#3355c0';
+      setCSSVar('--accent', accent);
+
+      // 主体 SVG
+      const stage = document.getElementById('objectStage');
+      const svgFn = SVG_ASSETS[p.object];
+      const svg = typeof svgFn === 'function' ? svgFn(p.objectLabel) : (svgFn || '');
+      stage.innerHTML = svg || '<div class="fallback"></div>';
+
+      // 标题：显式 | 断行，否则整体 balance 自动换行
+      const titleEl = document.getElementById('title');
+      const rawTitle = p.title.trim();
+      if (rawTitle.includes('|')) {
+        const segments = rawTitle.split('|').map(s => s.trim()).filter(Boolean);
+        titleEl.innerHTML = segments.map(s => `<span class="title-line">${s}</span>`).join('');
+      } else {
+        titleEl.innerHTML = `<span class="title-balanced">${rawTitle}</span>`;
+      }
+
+      // 副标题
+      document.getElementById('subtitle').textContent = p.subtitle;
+
+      // 中文排版：自动缩放主标题，避免溢出
+      requestAnimationFrame(() => {
+        fitTitle();
+      });
+    }
+
+    function fitTitle() {
+      const titleEl = document.getElementById('title');
+      const lines = titleEl.querySelectorAll('.title-line, .title-balanced');
+      const maxW = 900;
+      let currentSize = parseFloat(getComputedStyle(titleEl).fontSize);
+      const minSize = 76;
+
+      // 测量最长行/块
+      let tooWide = false;
+      for (let line of lines) {
+        if (line.scrollWidth > maxW) tooWide = true;
+      }
+
+      // 逐次缩小直到合适
+      while (tooWide && currentSize > minSize) {
+        currentSize -= 2;
+        titleEl.style.fontSize = currentSize + 'px';
+        tooWide = false;
+        for (let line of lines) {
+          if (line.scrollWidth > maxW) tooWide = true;
+        }
+      }
+
+      // 单字成行保护：真正孤字由编辑通过 | 控制断行。
+    }
+
+    apply();
+  </script>
+</body>
+</html>
