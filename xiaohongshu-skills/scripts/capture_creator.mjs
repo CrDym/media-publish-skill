@@ -77,7 +77,7 @@ async function capture({pages, requestedIds, space}) {
 
   const checkedAt = new Date().toISOString();
   const epoch = seconds => Number.isFinite(seconds) && seconds > 0
-    ? new Date(seconds * 1000).toISOString() : null;
+    ? new Date(seconds > 1e12 ? seconds : seconds * 1000).toISOString() : null;
   const noteItems = new Map();
   for (const note of raw) {
     const kind = {normal: 'image', video: 'video'}[note.type];
