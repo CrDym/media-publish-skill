@@ -5,13 +5,13 @@ description: 在 video-studio 工作目录为《再问一句》选题、写对�
 
 # 视频制作与发布
 
-从项目根目录下的 `video-studio/` 工作。每集的配置、回放、成片、封面和发布记录集中在 `episodes/第NN期－中文主题/`。`episode.json` 中的 `id` 用于生成文件名和查找成片。通用模板放在 `series/`，执行脚本放在 `tools/`。目录和命令见 [README](README.md)。
+从项目根目录下的 `video-studio/` 工作。每集的配置、回放、成片、封面和发布记录集中在 `episodes/第NN期－中文主题/`。**期数从 1 开始连续编号**（`第01期`、`第02期`…），封面角标和 `issue` 参数用同一个数字。`episode.json` 中的 `id` 用于生成文件名和查找成片。通用模板放在 `series/`，执行脚本放在 `tools/`。目录和命令见 [README](README.md)。
 
 ## 选题与文案
 
 1. 《再问一句》默认写亲情。用户还没选题时，一次给 5 个以家庭成员之间的关系为核心的选题。每个用一句开场交代事情，再给一个能推进对话的生活细节。用户已有题目时直接写该题。
 2. 先交付可读的完整对白。短片默认约 7 条消息、30 秒，开场一句交代冲突，追问每次只问一件事。结尾回到对话里出现过的具体动作或物件，留约 3 秒读完。以用户定下的文字、长度和节奏为准。
-3. 使用已确认的文案出片。参考 `episodes/第04期－我爸第一次来我家/episode.json`，开场 `hook` 算作一条用户消息，后续 `messages` 按 `user`、`assistant` 交替。发布文案按真实聊天或创作对话的实际来源标明。
+3. 使用已确认的文案出片。参考同目录下最近一期的 `episode.json`，开场 `hook` 算作一条用户消息，后续 `messages` 按 `user`、`assistant` 交替。发布文案按真实聊天或创作对话的实际来源标明。
 
 ## 出片与验收
 
@@ -20,8 +20,8 @@ description: 在 video-studio 工作目录为《再问一句》选题、写对�
    新一期根据对白重新编排旋律和留白，用 `scoreCues` 逐条记录 `[开始秒数, 音名, 时长, 音量]`。使用 `hookAlreadySent: true` 可以让第一条对白在首帧完整出现。
 
 ```bash
-uv run --locked python tools/episode.py 'episodes/第04期－我爸第一次来我家/episode.json' --preview
-uv run --locked python tools/episode.py 'episodes/第04期－我爸第一次来我家/episode.json'
+uv run --locked python tools/episode.py 'episodes/第01期－中文主题/episode.json' --preview
+uv run --locked python tools/episode.py 'episodes/第01期－中文主题/episode.json'
 ```
 
 3. 先抽查首帧、最长草稿、发送、蓝点和最后一句，再导出 MP4。用 `ffprobe` 核对尺寸、帧率、时长和 H.264/AAC 音轨，通过 `ffmpeg -v error -xerror -i <成片> -f null -` 完整解码。检查最终文件里的关键帧和音画同步。渲染某段卡住时，先查日志和已完成分段的帧数，确认可用后保留首尾，单独重渲卡住的区间并合成。
