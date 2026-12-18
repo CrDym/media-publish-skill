@@ -281,6 +281,28 @@
           <!-- 底部双脚 -->
           <path class="shape-stroke" d="M84 164 L78 180"/>
           <path class="shape-stroke" d="M116 164 L122 180"/>
+        </svg>`,
+      yarn: `
+        <svg viewBox="0 0 200 200">
+          <!-- 毛线球 -->
+          <circle class="shape-fill" cx="100" cy="100" r="52"/>
+          <circle class="shape-stroke" cx="100" cy="100" r="52"/>
+          <!-- 绕线纹理：不规则弧线，避免像球类拼块 -->
+          <path class="shape-stroke" d="M72 80 Q100 118 128 78"/>
+          <path class="shape-stroke" d="M72 122 Q100 76 128 122"/>
+          <path class="shape-stroke" d="M62 94 Q100 64 138 100"/>
+          <path class="shape-stroke" d="M62 106 Q100 136 138 100"/>
+          <path class="shape-stroke" d="M100 52 Q66 100 100 148"/>
+          <!-- 垂下的线头 -->
+          <path class="shape-stroke" d="M100 152 C106 170 92 180 100 196"/>
+          <!-- 交叉织针：延长针尾，确保缩略图也能读出织针 -->
+          <path class="shape-stroke" d="M34 34 L166 166"/>
+          <path class="shape-stroke" d="M166 34 L34 166"/>
+          <!-- 针尾圆头 -->
+          <circle class="shape-detail" cx="34" cy="34" r="7"/>
+          <circle class="shape-detail" cx="166" cy="166" r="7"/>
+          <circle class="shape-detail" cx="166" cy="34" r="7"/>
+          <circle class="shape-detail" cx="34" cy="166" r="7"/>
         </svg>`
     };
 
@@ -304,8 +326,10 @@
     function apply() {
       const p = getParams();
 
-      // 角标
-      document.getElementById('issueCount').textContent = `${p.issue}/${p.total}`;
+      // 角标：个位数自动补零
+      const issueNum = parseInt(p.issue, 10);
+      const issueStr = (!isNaN(issueNum) && issueNum < 10 ? '0' + issueNum : String(p.issue));
+      document.getElementById('issueCount').textContent = `${issueStr}/${p.total}`;
 
       // 强调色
       const accent = /^#[0-9A-Fa-f]{6}$/.test(p.accent) ? p.accent : '#3355c0';
