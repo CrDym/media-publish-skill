@@ -303,6 +303,25 @@
           <circle class="shape-detail" cx="166" cy="166" r="7"/>
           <circle class="shape-detail" cx="166" cy="34" r="7"/>
           <circle class="shape-detail" cx="34" cy="166" r="7"/>
+        </svg>`,
+      bowl: `
+        <svg viewBox="0 0 200 200">
+          <!-- 碗底下的纸条：先画，被碗挡住只露出左下角 -->
+          <g transform="rotate(-8 44 162)">
+            <rect class="shape-fill" x="14" y="148" width="62" height="28" rx="2"/>
+            <rect class="shape-stroke" x="14" y="148" width="62" height="28" rx="2" stroke-width="3.5"/>
+            <path class="shape-stroke" d="M24 158 L48 158" stroke-width="2.2"/>
+            <path class="shape-stroke" d="M24 167 L42 167" stroke-width="2.2"/>
+          </g>
+          <!-- 倒扣的碗：碗口朝下、上窄下宽 -->
+          <path class="shape-fill" d="M100 90 C72 90 56 110 52 130 L46 148 L154 148 L148 130 C144 110 128 90 100 90 Z"/>
+          <path class="shape-stroke" d="M100 90 C72 90 56 110 52 130 L46 148 L154 148 L148 130 C144 110 128 90 100 90 Z"/>
+          <!-- 碗足（朝上的实心圈，画小一点避免读成开口 ） -->
+          <ellipse class="shape-fill" cx="100" cy="88" rx="17" ry="5.5"/>
+          <ellipse class="shape-stroke" cx="100" cy="88" rx="17" ry="5.5"/>
+          <!-- 碗沿 -->
+          <rect class="shape-fill" x="38" y="143" width="124" height="12" rx="6"/>
+          <rect class="shape-stroke" x="38" y="143" width="124" height="12" rx="6"/>
         </svg>`
     };
 
